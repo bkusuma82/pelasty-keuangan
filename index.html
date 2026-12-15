@@ -75,6 +75,7 @@ section.view{display:grid;gap:18px}section.view[hidden]{display:none}
 </style>
 <main>
 <section class="view" id="v-ringkasan">
+  <div id="kbBox" hidden></div>
   <div class="tiles" id="tiles"></div>
   <div class="two">
     <div class="panel"><h2>Serapan pagu tahap 2 per kegiatan</h2><p class="lead">Pagu = sisa realisasi tahap 1 (kolom M). Nila = dibebankan ke Dana Indonesiana, sogan = kelebihan yang ditanggung kas PELASTY.</p><div class="bars" id="bars"></div></div>
@@ -175,6 +176,7 @@ dialog::backdrop{background:rgba(20,22,30,.5)}
 .info div span{display:block;color:var(--mute);font-size:12px}.info div b{font-variant-numeric:tabular-nums}
 .alert{border-radius:8px;padding:10px 12px;font-size:13.5px}.alert.bad{background:var(--bad-soft);color:var(--bad)}.alert.warn{background:var(--warn-soft);color:var(--warn)}.alert.ok{background:var(--ok-soft);color:var(--ok)}.alert.info{background:var(--nila-soft);color:var(--nila)}
 .alert b{font-weight:700}
+#kbBox{display:grid;gap:12px;margin-bottom:16px}#kbBox .alert{border:1px solid currentColor}#kbBox h2{margin:0}
 .slots{display:grid;gap:8px}.slot{border:1px dashed var(--line);border-radius:8px;padding:10px;display:grid;gap:6px}
 .slot-h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px;font-weight:600}.slot-h em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px}
 .slot input[type=file]{font-size:12.5px}
@@ -190,6 +192,7 @@ dialog::backdrop{background:rgba(20,22,30,.5)}
     <div class="grid"><div class="f"><label for="tProg">Kategori program</label><select id="tProg"></select></div>
     <div class="f" id="tItemW"><label for="tItem">Item RAB</label><select id="tItem"></select></div></div>
     <div class="info" id="tInfo"></div>
+    <div class="alert info" id="tKb" hidden style="margin:8px 0"></div>
     <div class="grid">
       <div class="f"><label for="tTgl">Tanggal transaksi</label><input type="date" id="tTgl"></div>
       <div class="f"><label for="tNom">Nominal dibayar (Rp, sesuai kuitansi)</label><input type="number" id="tNom" min="0" step="1" inputmode="numeric" required></div>
@@ -312,15 +315,16 @@ function attention(){
     if((t.pelasty||0)>0) out.push({lvl:"pl",chip:"Lebih dari pagu",t,txt:`${t.uraian}: kelebihan ${rp(t.pelasty)} ditanggung kas PELASTY`});
     if(t.catatan) out.push({lvl:"warn",chip:"Catatan",t,txt:`${t.uraian}: ${t.catatan}`});
   });
-  S.kas.forEach(k=>{if(k.keluar>0&&(k.bebanDI||0)+(k.bebanPelasty||0)!==k.keluar) out.push({lvl:"mute",chip:"Kas belum dipetakan",k,txt:`${k.deskripsi} (${rp(k.keluar)}): beban DI/PELASTY belum ditetapkan`})});
-  S.kas.forEach(k=>{if(k.keluar>0&&!progOfKas(k)) out.push({lvl:"mute",chip:"Kategori kosong",k,txt:`${k.deskripsi} (${rp(k.keluar)}): kategori program belum dipilih`})});
+  S.kas.forEach(k=>{if(!k.kasbon&&k.keluar>0&&(k.bebanDI||0)+(k.bebanPelasty||0)!==k.keluar) out.push({lvl:"mute",chip:"Kas belum dipetakan",k,txt:`${k.deskripsi} (${rp(k.keluar)}): beban DI/PELASTY belum ditetapkan`})});
+  S.kas.forEach(k=>{if(!k.kasbon&&k.keluar>0&&!progOfKas(k)) out.push({lvl:"mute",chip:"Kategori kosong",k,txt:`${k.deskripsi} (${rp(k.keluar)}): kategori program belum dipilih`})});
+  S.kas.forEach(k=>{if(!k.kasbon||!k.kbInfo||!(k.kbInfo.sisaLapor>0))return;const d=kbDue(k);if(d<0)out.push({lvl:"bad",chip:"Kasbon lewat tenggat",k,txt:`${k.kasbon.nama||k.rek}: ${rp(k.kbInfo.sisaLapor)} belum dilaporkan pemakaiannya (${kbDueTxt(k)}).`});else out.push({lvl:"warn",chip:"Kasbon belum dilaporkan",k,txt:`${k.kasbon.nama||k.rek}: ${rp(k.kbInfo.sisaLapor)} belum dilaporkan, batas ${fdate(k.kasbon.tenggat)}.`})});
   if(totDI()>danaTersedia()) out.unshift({lvl:"bad",chip:"Saldo DI minus",txt:`Total beban Dana Indonesiana ${rp(totDI())} melebihi dana tersedia ${rp(danaTersedia())}.`});
   const order={bad:0,warn:1,pl:2,mute:3};return out.sort((a,b)=>order[a.lvl]-order[b.lvl]);
 }
 
 /* ---- render ---- */
 function tile(cls,k,v,s){return h("div",{class:"tile "+cls},h("div",{class:"k",text:k}),h("div",{class:"v",text:v}),s?h("div",{class:"s",text:s}):null)}
-function kasSaldo(){const s={tunai:0,mandiri:0,masukDI:0,masukPL:0,bebanDI:0,bebanPL:0,unmapped:0};S.kas.forEach(k=>{const a=k.akun==="tunai"?"tunai":"mandiri";s[a]+=(k.masuk||0)-(k.keluar||0);if(k.masuk){if(k.sumber==="pelasty")s.masukPL+=k.masuk;else s.masukDI+=k.masuk}s.bebanDI+=k.bebanDI||0;s.bebanPL+=k.bebanPelasty||0;if(k.keluar&&(k.bebanDI||0)+(k.bebanPelasty||0)!==k.keluar)s.unmapped+=k.keluar-(k.bebanDI||0)-(k.bebanPelasty||0)});return s}
+function kasSaldo(){const s={tunai:0,mandiri:0,masukDI:0,masukPL:0,bebanDI:0,bebanPL:0,unmapped:0};S.kas.forEach(k=>{const a=k.akun==="tunai"?"tunai":"mandiri";s[a]+=(k.masuk||0)-(k.keluar||0);if(k.masuk){if(k.sumber==="pelasty")s.masukPL+=k.masuk;else s.masukDI+=k.masuk}s.bebanDI+=k.bebanDI||0;s.bebanPL+=k.bebanPelasty||0;if(!k.kasbon&&k.keluar&&(k.bebanDI||0)+(k.bebanPelasty||0)!==k.keluar)s.unmapped+=k.keluar-(k.bebanDI||0)-(k.bebanPelasty||0)});return s}
 function renderRingkasan(){
   const by=agg();const di=totDI();const plOver=S.trx.reduce((s,t)=>s+(t.pelasty||0),0);const plOverNoKas=S.trx.filter(t=>!t.kasId||!S.kas.some(k=>k.id===t.kasId)).reduce((s,t)=>s+(t.pelasty||0),0);const plKas=S.kas.reduce((s,k)=>s+(k.bebanPelasty||0),0);const pl=plKas+plOverNoKas;const pagu=RAB.reduce((s,r)=>s+r.pagu,0);
   const at=attention();const ks=kasSaldo();
@@ -398,21 +402,22 @@ function renderKas(){
   const rec=Object.fromEntries([...PROG.map(p=>p.k),"non","_"].map(x=>[x,{pagu:0,real:0,kel:0,di:0,pl:0,n:0}]));
   RAB.forEach(r=>{const p=progOfRow(r.row);if(p)rec[p].pagu+=r.pagu||0});
   S.trx.forEach(x=>{const p=progOfRow(x.rabRow);if(p)rec[p].real+=x.di||0});
-  S.kas.forEach(k=>{if(!(k.keluar>0))return;const o=rec[progOfKas(k)||"_"];o.kel+=k.keluar;o.di+=k.bebanDI||0;o.pl+=k.bebanPelasty||0;o.n++});
+  S.kas.forEach(k=>{if(!(k.keluar>0)||k.kasbon)return;const o=rec[progOfKas(k)||"_"];o.kel+=k.keluar;o.di+=k.bebanDI||0;o.pl+=k.bebanPelasty||0;o.n++});
   const T={pagu:0,real:0,kel:0,di:0,pl:0,n:0};
   const prow=(name,sub,o,cls)=>{Object.keys(T).forEach(x=>T[x]+=o[x]);const sisa=o.pagu-o.real;return h("tr",cls?{class:cls}:null,h("td",null,h("b",{text:name})),h("td",{class:"note",text:sub}),h("td",{class:"num",text:o.pagu?nf(o.pagu):"–"}),h("td",{class:"num",text:o.real?nf(o.real):"–"}),h("td",{class:"num"+(sisa<0?" over":""),text:o.pagu||o.real?nf(sisa):"–"}),h("td",{class:"num",text:o.kel?nf(o.kel):"–"}),h("td",{class:"num",text:o.di?nf(o.di):"–"}),h("td",{class:"num",style:o.pl?"color:var(--sogan);font-weight:700":"",text:o.pl?nf(o.pl):"–"}),h("td",{class:"num",text:o.n||"–"}))};
   const prows=PROG.map(p=>prow(p.n,progSubs(p.k).map(s=>s.split(" ")[0]).join(", "),rec[p.k]));
   if(rec.non.n) prows.push(prow(NONDI.n,"di luar RAB",rec.non));
   if(rec._.n) prows.push(prow("Belum dikategorikan","isi lewat Ubah atau tombol AI",rec._));
+  {const kb=S.kas.filter(k=>k.kasbon&&k.keluar>0);if(kb.length)prows.push(prow("Kasbon belum dipertanggungjawabkan","dipegang penginput; belum jadi belanja",{pagu:0,real:0,kel:kb.reduce((s,k)=>s+k.keluar,0),di:0,pl:0,n:kb.length}))}
   prows.push(h("tr",{class:"tot"},h("td",{colspan:2,text:"Total"}),...[T.pagu,T.real,T.pagu-T.real,T.kel,T.di,T.pl].map(v=>h("td",{class:"num",text:nf(v)})),h("td",{class:"num",text:T.n})));
   $("#tblKP tbody").replaceChildren(...prows);
   const list=[...S.kas].sort((a,b)=>(a.tanggal||"").localeCompare(b.tanggal||"")||(a.seq||0)-(b.seq||0)||(a.at||"").localeCompare(b.at||""));
   const t={m:0,k:0,d:0,p:0};
-  const rows=list.map((k,i)=>{t.m+=k.masuk||0;t.k+=k.keluar||0;t.d+=k.bebanDI||0;t.p+=k.bebanPelasty||0;const un=k.keluar&&(k.bebanDI||0)+(k.bebanPelasty||0)!==k.keluar;
-    return h("tr",null,h("td",{text:i+1}),h("td",{text:fdate(k.tanggal)}),h("td",null,k.deskripsi,k.trxId?h("span",{class:"note",text:" · dari realisasi"}):null),h("td",null,k.keluar?(progOfKas(k)?[PROGBY[progOfKas(k)].n,k.rabRow&&RABBY[k.rabRow]?h("div",{class:"note",text:RABBY[k.rabRow].u.slice(0,60)}):null]:h("span",{class:"chip warn",text:"belum dikategorikan"})):""),h("td",{text:k.akun==="tunai"?"Tunai":"Mandiri"}),
+  const rows=list.map((k,i)=>{t.m+=k.masuk||0;t.k+=k.keluar||0;t.d+=k.bebanDI||0;t.p+=k.bebanPelasty||0;const un=!k.kasbon&&k.keluar&&(k.bebanDI||0)+(k.bebanPelasty||0)!==k.keluar;
+    return h("tr",null,h("td",{text:i+1}),h("td",{text:fdate(k.tanggal)}),h("td",null,k.deskripsi,k.trxId?h("span",{class:"note",text:" · dari realisasi"}):null,k.kasbon&&k.kbInfo?h("span",{class:"note",text:` · kasbon ${rp(k.kbInfo.raw)}, sisa belum dipertanggungjawabkan ${rp(k.keluar)}`}):null,k.kasbonId?h("span",{class:"note",text:" · pemakaian kasbon"}):null),h("td",null,k.kasbon?h("span",{class:"chip warn",text:"kasbon"}):k.keluar?(progOfKas(k)?[PROGBY[progOfKas(k)].n,k.rabRow&&RABBY[k.rabRow]?h("div",{class:"note",text:RABBY[k.rabRow].u.slice(0,60)}):null]:h("span",{class:"chip warn",text:"belum dikategorikan"})):""),h("td",{text:k.akun==="tunai"?"Tunai":"Mandiri"}),
       h("td",{class:"num",text:k.masuk?nf(k.masuk):""}),h("td",{class:"num",text:k.keluar?nf(k.keluar):""}),h("td",{class:"num",text:k.bebanDI?nf(k.bebanDI):""}),h("td",{class:"num",style:k.bebanPelasty?"color:var(--sogan);font-weight:700":"",text:k.bebanPelasty?nf(k.bebanPelasty):""}),
       h("td",null,[k.rek,k.ket].filter(Boolean).join(" · "),un?h("span",{class:"chip mute",style:"margin-left:6px",text:"beban belum ditetapkan"}):null,k.masuk?h("span",{class:"chip "+(k.sumber==="pelasty"?"pl":"ok"),style:"margin-left:6px",text:k.sumber==="pelasty"?"dana PELASTY":"Dana Indonesiana"}):null),
-      h("td",null,k.keluar?viewLinks(kasView(k),{quiet:true}):""))});
+      h("td",null,k.keluar&&!k.kasbon?viewLinks(kasView(k),{quiet:true}):""))});
   rows.push(h("tr",{class:"tot"},h("td",{colspan:5,text:"Total"}),h("td",{class:"num",text:nf(t.m)}),h("td",{class:"num",text:nf(t.k)}),h("td",{class:"num",text:nf(t.d)}),h("td",{class:"num",text:nf(t.p)}),h("td",{colspan:2,text:`Saldo total ${rp(t.m-t.k)}`})));
   $("#tblK tbody").replaceChildren(...rows);
 }
@@ -424,7 +429,7 @@ function nm(id){return id?(S.names[id]||id):"Data awal Excel"}
 function renderWho(){const w=$("#whoami");if(!w)return;const R={admin:"bendahara",editor:"penginput",viewer:"mengetahui"}[window.__ROLE]||"-";w.replaceChildren(document.createTextNode(`Masuk sebagai ${S.names[S.me]||S.me} (${S.me}) · peran: ${R}${window.__ROLE==="viewer"?" — dapat membaca laporan dan memantau data yang menunggu persetujuan":window.__ROLE==="admin"?" — input Anda langsung disetujui; input anggota lain perlu Anda setujui":" — input Anda tampil di laporan setelah disetujui bendahara"}. `),h("button",{class:"btn sm",type:"button",onclick:()=>window.__logout()},"Keluar"))}
 async function resolveNames(){if(!S.user||!S.user.profiles)return;const ids=[...new Set([...S.trxAll.map(t=>t.by),...S.log.map(l=>l.by),...S.kasAll.map(k=>k.by),...S.kasAll.map(k=>k.updBy),...S.trxAll.map(t=>t.updBy),...S.trxAll.map(t=>t.apBy),...S.kasAll.map(k=>k.apBy),S.me].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;try{const ps=await S.user.profiles(ids);ids.forEach(i=>S.names[i]=(ps[i]&&ps[i].name)||i);renderAll();renderWho()}catch(e){}}
 let NUM={};
-function buildNum(){NUM={};const c={di:0,pl:0};entries().forEach(e=>{const k=e.k,x=e.t;if(k&&k.masuk)return;const o=k||x;if((o.st||"menunggu")!=="disetujui"||!o.tanggal)return;
+function buildNum(){NUM={};const c={di:0,pl:0};entries().forEach(e=>{const k=e.k,x=e.t;if(k&&(k.masuk||k.kasbon))return;const o=k||x;if((o.st||"menunggu")!=="disetujui"||!o.tanggal)return;
   const di=((k?k.bebanDI:x.di)||0)>0;const key=di?"di":"pl";const seq=String(++c[key]).padStart(3,"0");const tg=o.tanggal,y=tg.slice(0,4),m=ROM[+tg.slice(5,7)-1];
   const v={bukti:(di?"DI-":"PL-")+seq,kw:`${seq}/KW-${di?"DI":"PL"}/PELASTY/${m}/${y}`,sp:`${seq}/SP${di?"":"-PL"}/PELASTY/${m}/${y}`};
   if(k){NUM["k:"+k.id]=v;if(k.trxId)NUM["t:"+k.trxId]=v}if(x){NUM["t:"+x.id]=v;if(x.kasId)NUM["k:"+x.kasId]=v}})}
@@ -437,15 +442,15 @@ function renderInput(){const tb=$("#tblI tbody");if(!tb)return;const q=($("#qi")
   entries().forEach((e,i)=>{const k=e.k,x=e.t;const masuk=!!(k&&k.masuk);const v=x||(k?kasView(k):{});
     const keluar=masuk?0:(k?k.keluar:x.nominal)||0,di=masuk?0:(k?k.bebanDI:x.di)||0,pl=masuk?0:(k?k.bebanPelasty:x.pelasty)||0;
     const pk=masuk?null:(k?progOfKas(k):progOfRow(x.rabRow));const item=RABBY[v.rabRow];
-    const miss=masuk?[]:[...(pk?[]:["kategori program"]),...(x?completeness(x).missing:docMissing(v))];
+    const miss=(masuk||(k&&k.kasbon))?[]:[...(pk?[]:["kategori program"]),...(x?completeness(x).missing:docMissing(v))];
     const st=(k||x).st||"menunggu";if(f==="tunggu"&&st!=="menunggu"||f==="tolak"&&st!=="ditolak"||f==="keluar"&&masuk||f==="masuk"&&!masuk||f==="kurang"&&!miss.length||f==="non"&&pk!=="non")return;
     const hay=[v.uraian,v.penyedia,k&&k.deskripsi,k&&k.rek].join(" ").toLowerCase();if(q&&!hay.includes(q))return;
     T.m+=masuk?k.masuk:0;T.k+=keluar;T.d+=di;T.p+=pl;
     rows.push(h("tr",null,h("td",{text:i+1}),h("td",{text:fdate((k||x).tanggal)}),
-      h("td",null,h("b",{text:masuk?k.deskripsi:(v.uraian||"")}),h("div",{class:"note",text:[masuk?(k.sumber==="pelasty"?"dana PELASTY":"Dana Indonesiana"):v.penyedia,(k||x).akun==="tunai"||v.metode==="tunai"?"tunai":"Mandiri",noOf(x||k)?"no. "+noOf(x||k):"",x&&x.legacy?"data awal Excel":""].filter(Boolean).join(" · ")}),masuk?null:h("div",{style:"margin-top:4px"},viewLinks(v,{quiet:true}))),
-      h("td",null,masuk?h("span",{class:"chip ok",text:"Pemasukan"}):pk?[PROGBY[pk].n,item?h("div",{class:"note",text:item.u.slice(0,70)}):null]:h("span",{class:"chip warn",text:"belum dikategorikan"})),
+      h("td",null,h("b",{text:masuk?k.deskripsi:(v.uraian||"")}),h("div",{class:"note",text:[k&&k.kbInfo?`kasbon ${rp(k.kbInfo.raw)} · sisa belum dipertanggungjawabkan ${rp(k.keluar)}`:"",k&&k.kasbonId?"pemakaian kasbon":"",masuk?(k.sumber==="pelasty"?"dana PELASTY":"Dana Indonesiana"):v.penyedia,(k||x).akun==="tunai"||v.metode==="tunai"?"tunai":"Mandiri",noOf(x||k)?"no. "+noOf(x||k):"",x&&x.legacy?"data awal Excel":""].filter(Boolean).join(" · ")}),(masuk||(k&&k.kasbon))?null:h("div",{style:"margin-top:4px"},viewLinks(v,{quiet:true}))),
+      h("td",null,masuk?h("span",{class:"chip ok",text:"Pemasukan"}):(k&&k.kasbon)?h("span",{class:"chip warn",text:"Kasbon"}):pk?[PROGBY[pk].n,item?h("div",{class:"note",text:item.u.slice(0,70)}):null]:h("span",{class:"chip warn",text:"belum dikategorikan"})),
       h("td",{class:"num",text:masuk?nf(k.masuk):""}),h("td",{class:"num",text:keluar?nf(keluar):""}),h("td",{class:"num",text:di?nf(di):""}),h("td",{class:"num",style:pl?"color:var(--sogan);font-weight:700":"",text:pl?nf(pl):""}),
-      h("td",null,masuk?h("span",{class:"chip mute",text:"—"}):h("span",{class:"chip "+(miss.length?"warn":"ok"),title:miss.join(", "),text:miss.length?`kurang ${miss.length}`:"lengkap"}),miss.length?h("div",{class:"note",text:miss.slice(0,3).join(", ")+(miss.length>3?"…":"")}):null),
+      h("td",null,(masuk||(k&&k.kasbon))?h("span",{class:"chip mute",text:"—"}):h("span",{class:"chip "+(miss.length?"warn":"ok"),title:miss.join(", "),text:miss.length?`kurang ${miss.length}`:"lengkap"}),miss.length?h("div",{class:"note",text:miss.slice(0,3).join(", ")+(miss.length>3?"…":"")}):null),
       h("td",null,h("div",{text:nm((k||x).by)}),(k||x).updBy&&(k||x).updBy!==(k||x).by?h("div",{class:"note",text:"diubah "+nm((k||x).updBy)}):null,(k||x).updAt||(k||x).at?h("div",{class:"note",text:new Date((k||x).updAt||(k||x).at).toLocaleDateString("id-ID")}):null),
       h("td",null,stChip(k||x)),h("td",null,actBtns(e,st))))});
   rows.push(h("tr",{class:"tot"},h("td",{colspan:4,text:"Total (sesuai saringan, termasuk yang belum disetujui)"}),...[T.m,T.k,T.d,T.p].map(n=>h("td",{class:"num",text:nf(n)})),h("td",{colspan:4})));
@@ -457,6 +462,7 @@ function actBtns(e,st){const k=e.k,x=e.t,R=window.__ROLE,out=[];
   if(R==="admin"&&st!=="disetujui")out.push(vbtn("Setujui",()=>setStatus(e,"disetujui")));
   if(R==="admin"&&st==="menunggu")out.push(vbtn("Tolak",()=>askReason(e)));
   if(R==="admin"&&st==="disetujui")out.push(vbtn("Batalkan",()=>confirmBox("Batalkan persetujuan? Transaksi ini akan keluar dari laporan sampai disetujui lagi.",()=>setStatus(e,"menunggu"))));
+  if(R==="admin"&&k&&!k.kasbon&&!k.masuk&&k.keluar>0&&!k.trxId&&!k.kasbonId&&!(k.bebanDI||0)&&!(k.bebanPelasty||0))out.push(vbtn("Jadikan kasbon",()=>openKasbonNew(k)));
   if(canEdit)out.push(vbtn("Ubah",()=>k?openKasAny(k):openTrx(x.rabRow,x)));
   return h("div",{style:"display:flex;gap:4px;flex-wrap:wrap"},...out)}
 async function setStatus(e,st,cat){const parts=[e.k&&["kas",e.k.id],e.t&&["trx",e.t.id]].filter(Boolean);
@@ -472,7 +478,7 @@ function askReason(e){const ta=h("textarea",{rows:3,style:"width:100%",placehold
 function renderPending(){const el=$("#pendInfo");if(!el)return;const n=entries().filter(e=>((e.k||e.t).st||"menunggu")==="menunggu").length;
   el.hidden=!n;el.textContent=n?(window.__ROLE==="admin"?`${n} transaksi menunggu persetujuan Anda. Laporan hanya memuat transaksi yang sudah disetujui.`:`${n} transaksi menunggu persetujuan bendahara dan belum masuk laporan.`):"";
   const a=document.querySelector('nav.tabs a[href="#input"]');if(a){a.dataset.base=a.dataset.base||a.textContent;a.textContent=a.dataset.base+(n?` (${n})`:"")}}
-function renderAll(){buildNum();renderPending();renderRingkasan();renderRealisasi();renderArus();renderKas();renderInput();renderLog();renderMembers()}
+function renderAll(){buildNum();renderPending();renderRingkasan();try{renderKasbon()}catch(e){console.error(e)}renderRealisasi();renderArus();renderKas();renderInput();renderLog();renderMembers()}
 window.__rerender=()=>{renderAll();if($("#dlgT").open)renderSlots()};
 const ROLELBL={admin:"Bendahara (menyetujui & kelola anggota)",editor:"Penginput",viewer:"Mengetahui / pembaca (mis. Ketua)"};
 async function renderMembers(){const tb=$("#tblM tbody");if(!tb||window.__ROLE!=="admin")return;const {data,error}=await window.SB.from("members").select("*").order("added_at");if(error){tb.replaceChildren(h("tr",null,h("td",{colspan:5,text:"Gagal memuat: "+error.message})));return}
@@ -611,20 +617,106 @@ Balas HANYA satu objek JSON:
 }
 function setTrxForm(o){$("#tTgl").value=o.tanggal||new Date().toISOString().slice(0,10);$("#tNom").value=o.nominal??"";$("#tUr").value=o.uraian||"";$("#tPen").value=o.penyedia||"";$("#tKon").value=o.kontak||"";$("#tMet").value=o.metode||"tunai";$("#tNo").value=noOf(o)||"";$("#tKet").value=o.ket||""}
 function showTrx(prog,row,title){$("#tProg").replaceChildren(...progOptions());$("#tProg").value=prog||"";fillItemSelect(row);$("#tTitle").textContent=title;updInfo();renderAI();renderDocs();$("#dlgT").showModal()}
-function openTrx(row,t){
+function openTrx(row,t,kb){
   if(!S.db){toast("Database belum siap.");return}if(!S.me){toast("Masuk ke akun dulu agar penginput tercatat.");return}
   const kd=t&&t.kasId?S.kasAll.find(k=>k.id===t.kasId):null;
   ED=t?{...t,files:JSON.parse(JSON.stringify(t.files||{})),kasDoc:kd||null}:{id:null,files:{},ai:null};
-  setTrxForm(t||{});$("#tDel").hidden=!t;
+  ED.kasbonId=kb||(t&&(t.kasbonId||(kd&&kd.kasbonId)))||null;
+  setTrxForm(t||{});$("#tDel").hidden=!t;kbBanner();
   showTrx(t?progOfRow(t.rabRow):(row?progOfRow(row):""),t?t.rabRow:row,t?"Ubah pengeluaran":"Input pengeluaran");
 }
 function openKasOut(k){if(!S.db){toast("Database belum siap.");return}if(!S.me){toast("Masuk ke akun dulu agar penginput tercatat.");return}
   if(k.trxId){const t=S.trxAll.find(x=>x.id===k.trxId);if(t)return openTrx(t.rabRow,t)}
-  ED={id:null,kasId:k.id,kasDoc:k,files:JSON.parse(JSON.stringify(k.files||{})),ai:k.ai||null,lama:(k.bebanDI||0)>0,by:k.by,at:k.at};
-  setTrxForm({tanggal:k.tanggal,nominal:k.keluar,uraian:k.deskripsi,penyedia:k.rek,kontak:k.kontak,metode:k.akun,noBukti:k.noBukti,ket:k.ket});$("#tDel").hidden=false;
+  ED={id:null,kasId:k.id,kasDoc:k,files:JSON.parse(JSON.stringify(k.files||{})),ai:k.ai||null,lama:(k.bebanDI||0)>0,by:k.by,at:k.at,kasbonId:k.kasbonId||null};
+  setTrxForm({tanggal:k.tanggal,nominal:k.keluar,uraian:k.deskripsi,penyedia:k.rek,kontak:k.kontak,metode:k.akun,noBukti:k.noBukti,ket:k.ket});$("#tDel").hidden=false;kbBanner();
   showTrx(progOfKas(k)||"",k.program==="non"?null:k.rabRow,"Ubah pengeluaran");
 }
-function openKasAny(k){return k.masuk?openKas(k):openKasOut(k)}
+function openKasAny(k){if(k.kasbon)return openKasbon(k);return k.masuk?openKas(k):openKasOut(k)}
+/* ---- KASBON: dana yang dititipkan bendahara ke penginput, wajib dipertanggungjawabkan ---- */
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(s,n){const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function kbDue(k){const t=k.kasbon&&k.kasbon.tenggat;if(!t)return 999;return Math.round((new Date(t+"T00:00:00")-new Date(todayStr()+"T00:00:00"))/864e5)}
+function kbDueTxt(k){const d=kbDue(k);return d>0?d+" hari lagi":d===0?"batas hari ini":"terlambat "+(-d)+" hari"}
+/* Baris kas kasbon menyimpan nominal awal di kasbon.nominal. Nilai keluar yang dipakai buku kas = sisa yang belum
+   menjadi belanja sah (nominal − pemakaian yang disetujui − pengembalian), supaya saldo kas tidak terhitung dobel. */
+function normKasbon(all){all.forEach(k=>{if(!k.kasbon)return;const raw=k.kasbon.nominal!=null?k.kasbon.nominal:(k.keluarAsli!=null?k.keluarAsli:k.keluar);k.keluarAsli=raw;
+  const use=all.filter(u=>u.kasbonId===k.id&&!u.kasbon);
+  const sah=use.filter(u=>(u.st||"menunggu")==="disetujui").reduce((s,u)=>s+(u.keluar||0),0);
+  const lapor=use.filter(u=>(u.st||"menunggu")!=="ditolak").reduce((s,u)=>s+(u.keluar||0),0);
+  const kem=(k.kembali||[]).reduce((s,r)=>s+(r.nominal||0),0);
+  k.kbInfo={raw,sah,lapor,kem,sisaLapor:Math.max(0,raw-lapor-kem),use};
+  k.keluar=Math.max(0,raw-sah-kem)})}
+function kbBanner(){const b=$("#tKb"),m=$("#tMet");if(!b||!m)return;
+  const k=ED&&ED.kasbonId?S.kasAll.find(x=>x.id===ED.kasbonId):null;
+  if(!k||!k.kbInfo){b.hidden=true;m.disabled=false;return}
+  const cur=ED.kasDoc&&ED.kasDoc.kasbonId===k.id&&(ED.kasDoc.st||"menunggu")!=="ditolak"?(ED.kasDoc.keluar||0):0;
+  b.hidden=false;b.textContent=`Pemakaian kasbon ${k.kasbon.nama||k.rek} (${rp(k.kbInfo.raw)}). Sisa yang belum dilaporkan: ${rp(k.kbInfo.sisaLapor+cur)}. Cara bayar mengikuti kasbon. Setelah disetujui bendahara, nomor bukti dan kuitansi terbit otomatis.`;
+  m.value=k.akun==="tunai"?"tunai":"mandiri";m.disabled=true}
+function kbSave(k,patch){const d={...k,keluar:k.keluarAsli,...patch};["kbInfo","keluarAsli","id"].forEach(x=>delete d[x]);return S.db.doc("kas/"+k.id).set(d)}
+function kbDialog(title,body,foot){const d=h("dialog",null,h("div",{class:"dlg"},h("div",{class:"dlg-h"},h("h3",{text:title}),h("button",{class:"btn ghost",type:"button",onclick:()=>d.close()},"Tutup")),h("div",{class:"dlg-b"},...body),h("div",{class:"dlg-f"},...foot)));d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();return d}
+const kbFld=(l,e,full)=>h("div",{class:"f"+(full?" full":"")},h("label",{text:l}),e);
+function openKasbonUse(k){if(!S.db||!S.me){toast("Masuk ke akun dulu.");return}if(!k.kbInfo||k.kbInfo.sisaLapor<=0){toast("Seluruh kasbon ini sudah dilaporkan.");return}openTrx(null,null,k.id)}
+async function openKasbonNew(conv){if(window.__ROLE!=="admin")return;if(!S.db||!S.me){toast("Database belum siap.");return}
+  const {data,error}=await window.SB.from("members").select("email,name,role").eq("role","editor").order("name");
+  if(error){toast("Gagal memuat anggota: "+error.message);return}
+  if(!data||!data.length){toast("Belum ada anggota berperan Penginput.");return}
+  const sel=h("select",null,...data.map(m=>h("option",{value:m.email,text:(m.name||m.email)+" ("+m.email+")"})));
+  if(conv){const g=data.find(m=>(m.name||"").toLowerCase()===String(conv.rek||"").toLowerCase());if(g)sel.value=g.email}
+  const nom=h("input",{type:"number",min:"1",step:"1",inputmode:"numeric",value:conv?String(conv.keluar):null,disabled:conv?true:null});
+  const tgl=h("input",{type:"date",value:conv?(conv.tanggal||todayStr()):todayStr(),disabled:conv?true:null});const ten=h("input",{type:"date",value:addDays(todayStr(),14)});
+  if(!conv)tgl.addEventListener("change",()=>{if(tgl.value)ten.value=addDays(tgl.value,14)});
+  const akun=h("select",{disabled:conv?true:null},h("option",{value:"tunai",text:"Tunai (kas)"}),h("option",{value:"mandiri",text:"Transfer dari rekening Mandiri"}));
+  if(conv)akun.value=conv.akun==="tunai"?"tunai":"mandiri";
+  const ket=h("input",{type:"text",placeholder:"opsional, mis. kas pos kegiatan",value:conv&&conv.ket?conv.ket:null});
+  const save=h("button",{class:"btn pri",type:"button"},"Simpan kasbon");
+  const d=kbDialog(conv?"Jadikan kasbon":"Kasbon baru",[h("p",{class:"note",text:conv?`Pengeluaran kas "${conv.deskripsi}" (${rp(conv.keluar)}) dijadikan kasbon. Batas pelaporan dihitung dari hari ini. Rincian pemakaian diisi sendiri oleh penerima.`:"Catat uang yang Anda titipkan ke penginput. Rincian pemakaian tidak perlu diisi di sini: penginput wajib melaporkannya sendiri."}),
+    h("div",{class:"grid"},kbFld("Penerima (penginput terdaftar)",sel,true),kbFld("Nominal (Rp)",nom),kbFld("Tanggal diserahkan",tgl),kbFld("Sumber dana",akun),kbFld("Batas pelaporan (bawaan 14 hari)",ten),kbFld("Keterangan",ket,true))],
+    [h("button",{class:"btn",type:"button",onclick:()=>d.close()},"Batal"),save]);
+  save.addEventListener("click",async()=>{const n=conv?conv.keluar:Math.round(+nom.value||0);if(!(n>0)){toast("Isi nominal kasbon.");nom.focus();return}if(!tgl.value||!ten.value){toast("Isi tanggal dan batas pelaporan.");return}
+    const m=data.find(x=>x.email===sel.value);const nama=(m&&m.name)||sel.value;const now=new Date().toISOString();save.disabled=true;
+    try{if(conv){await S.db.doc("kas/"+conv.id).set({...conv,rek:nama,ket:ket.value.trim(),kasbon:{email:sel.value,nama,nominal:n,tenggat:ten.value},kembali:[],updBy:S.me,updAt:now});await addLog("ubah",`Kas dijadikan kasbon kepada ${nama} · ${rp(n)}`,conv.id);d.close();toast("Kasbon tercatat. Penerima akan melihat peringatan di halaman Ringkasan.");return}
+      const id=S.db.collection("kas").doc().id;
+      await S.db.doc("kas/"+id).set({tanggal:tgl.value,deskripsi:"Kasbon kepada "+nama,masuk:0,keluar:n,akun:akun.value,sumber:null,rek:nama,kontak:"",ket:ket.value.trim(),bebanDI:0,bebanPelasty:0,program:null,rabRow:null,trxId:null,kasbon:{email:sel.value,nama,nominal:n,tenggat:ten.value},kembali:[],by:S.me,at:now,updBy:S.me,updAt:now});
+      await addLog("tambah",`Kasbon kepada ${nama} · ${rp(n)}`,id);d.close();toast("Kasbon tercatat. Penerima akan melihat peringatan di halaman Ringkasan.")}
+    catch(err){toast("Gagal menyimpan: "+(err.message||err.code||"coba lagi"));save.disabled=false}});
+  nom.focus()}
+function openKasbonReturn(k){const i=k.kbInfo;if(i.sisaLapor<=0){toast("Tidak ada sisa yang belum dilaporkan.");return}
+  const nom=h("input",{type:"number",min:"1",max:String(i.sisaLapor),step:"1",value:String(i.sisaLapor),inputmode:"numeric"});const tgl=h("input",{type:"date",value:todayStr()});
+  const save=h("button",{class:"btn pri",type:"button"},"Catat pengembalian");
+  const d=kbDialog("Pengembalian sisa kasbon",[h("p",{class:"note",text:`${k.kasbon.nama||k.rek} mengembalikan uang yang tidak terpakai kepada bendahara. Belum dilaporkan: ${rp(i.sisaLapor)}.`}),h("div",{class:"grid"},kbFld("Nominal dikembalikan (Rp)",nom),kbFld("Tanggal diterima",tgl))],[h("button",{class:"btn",type:"button",onclick:()=>d.close()},"Batal"),save]);
+  save.addEventListener("click",async()=>{const n=Math.round(+nom.value||0);if(!(n>0)||n>i.sisaLapor){toast("Nominal harus lebih dari 0 dan paling banyak "+rp(i.sisaLapor)+".");return}save.disabled=true;
+    try{await kbSave(k,{kembali:[...(k.kembali||[]),{tanggal:tgl.value||todayStr(),nominal:n,by:S.me,at:new Date().toISOString()}],updBy:S.me,updAt:new Date().toISOString()});
+      await addLog("ubah",`Pengembalian kasbon ${k.kasbon.nama||k.rek} · ${rp(n)}`,k.id);d.close();toast("Pengembalian tercatat.")}
+    catch(err){toast("Gagal menyimpan: "+(err.message||err.code||"coba lagi"));save.disabled=false}})}
+function openKasbon(k){if(!k.kbInfo)return;const i=k.kbInfo,R=window.__ROLE;const mine=(k.kasbon.email||"").toLowerCase()===(S.me||"").toLowerCase();
+  const rows=i.use.map(u=>h("tr",null,h("td",{text:fdate(u.tanggal)}),h("td",{text:u.deskripsi||""}),h("td",{class:"num",text:nf(u.keluar)}),h("td",null,stChip(u))));
+  const tbl=i.use.length?h("div",{class:"tablewrap"},h("table",null,h("thead",null,h("tr",null,...["Tanggal","Uraian","Nominal","Status"].map(x=>h("th",{text:x})))),h("tbody",null,...rows))):h("p",{class:"note",text:"Belum ada laporan pemakaian."});
+  const kem=(k.kembali||[]).length?h("ul",{class:"note"},...k.kembali.map(r=>h("li",{text:`${fdate(r.tanggal)} · dikembalikan ${rp(r.nominal)}`}))):null;
+  const foot=[];
+  if(R==="admin"&&i.sisaLapor>0)foot.push(h("button",{class:"btn",type:"button",onclick:()=>{d.close();openKasbonReturn(k)}},"Catat pengembalian sisa"));
+  if(R==="admin"&&!i.use.length&&!i.kem)foot.push(h("button",{class:"btn",type:"button",onclick:()=>confirmBox("Hapus kasbon ini? Pastikan salah ketik; kasbon yang sudah dilaporkan tidak bisa dihapus.",async()=>{try{await S.db.doc("kas/"+k.id).delete();await addLog("hapus",`Kasbon ${k.kasbon.nama||k.rek} · ${rp(i.raw)}`,k.id);d.close();toast("Kasbon dihapus.")}catch(err){toast("Gagal: "+(err.message||err))}})},"Hapus kasbon"));
+  if(mine&&S.canWrite!==false&&i.sisaLapor>0)foot.push(h("button",{class:"btn pri",type:"button",onclick:()=>{d.close();openKasbonUse(k)}},"Laporkan pemakaian"));
+  foot.push(h("button",{class:"btn",type:"button",onclick:()=>d.close()},"Tutup"));
+  const d=kbDialog("Kasbon "+(k.kasbon.nama||k.rek),[h("p",{text:`Diserahkan ${fdate(k.tanggal)} · ${k.akun==="tunai"?"tunai":"Mandiri"} · batas pelaporan ${fdate(k.kasbon.tenggat)}${i.sisaLapor>0?" ("+kbDueTxt(k)+")":""}`}),
+    h("p",null,`Nominal ${rp(i.raw)} · dilaporkan ${rp(i.lapor)} · dikembalikan ${rp(i.kem)} · `,h("b",{text:`belum dilaporkan ${rp(i.sisaLapor)}`})),k.ket?h("p",{class:"note",text:k.ket}):null,h("h4",{text:"Laporan pemakaian"}),tbl,kem?h("h4",{text:"Pengembalian"}):null,kem],foot)}
+function renderKasbon(){const box=$("#kbBox");if(!box)return;const R=window.__ROLE;const me=(S.me||"").toLowerCase();
+  const all=S.kas.filter(k=>k.kasbon&&k.kbInfo);const parts=[];
+  all.filter(k=>(k.kasbon.email||"").toLowerCase()===me&&k.kbInfo.sisaLapor>0).forEach(k=>{const i=k.kbInfo,late=kbDue(k)<0;
+    parts.push(h("div",{class:"alert "+(late?"bad":"warn"),role:"alert"},
+      h("b",{text:late?"Kasbon Anda melewati batas pelaporan":"Anda memegang kasbon yang belum dipertanggungjawabkan"}),
+      h("div",{text:`Bendahara menyerahkan ${rp(i.raw)} kepada Anda pada ${fdate(k.tanggal)}. Anda wajib segera melaporkan dana ini dipakai untuk apa: vendor, item RAB, nominal, dan bukti. Batas pelaporan ${fdate(k.kasbon.tenggat)} (${kbDueTxt(k)}).`}),
+      h("div",{style:"margin-top:4px",text:`Belum dilaporkan ${rp(i.sisaLapor)} · sudah dilaporkan ${rp(i.lapor)}${i.kem?` · dikembalikan ${rp(i.kem)}`:""}. Uang yang tidak terpakai harus dikembalikan ke bendahara.`}),
+      h("div",{style:"margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"},S.canWrite!==false?h("button",{class:"btn pri sm",type:"button",onclick:()=>openKasbonUse(k)},"Laporkan pemakaian"):null,h("button",{class:"btn sm",type:"button",onclick:()=>openKasbon(k)},"Rincian"))))});
+  const act=all.filter(k=>k.kbInfo.sisaLapor>0||k.keluar>0);
+  if(R==="admin"||(R==="viewer"&&act.length)){
+    const rows=act.map(k=>{const i=k.kbInfo,d=kbDue(k),late=i.sisaLapor>0&&d<0;
+      return h("tr",null,h("td",null,h("b",{text:k.kasbon.nama||k.rek}),h("div",{class:"note",text:k.kasbon.email||""})),h("td",{text:fdate(k.tanggal)}),h("td",{class:"num",text:nf(i.raw)}),h("td",{class:"num",text:nf(i.lapor)}),h("td",{class:"num",text:nf(i.kem)}),h("td",{class:"num"+(late?" over":""),text:nf(i.sisaLapor)}),
+        h("td",null,i.sisaLapor>0?h("span",{class:"chip "+(late?"bad":d<=3?"warn":"mute"),text:late?`terlambat ${-d} hari`:`${fdate(k.kasbon.tenggat)} · ${kbDueTxt(k)}`}):h("span",{class:"chip ok",text:"sudah dilaporkan"})),
+        h("td",null,h("button",{class:"btn sm",type:"button",onclick:()=>openKasbon(k)},"Rincian")))});
+    const tb=h("div",{class:"tablewrap"},h("table",null,h("thead",null,h("tr",null,...["Penerima","Diserahkan","Nominal","Dilaporkan","Dikembalikan","Belum dilaporkan","Batas pelaporan",""].map(x=>h("th",{text:x})))),h("tbody",null,...rows)));
+    parts.push(h("div",{class:"panel"},h("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"},h("h2",{text:"Kasbon penginput"}),R==="admin"&&S.canWrite!==false?h("button",{class:"btn pri sm",type:"button",onclick:()=>openKasbonNew()},"+ Kasbon baru"):null),rows.length?tb:h("p",{class:"lead",text:"Tidak ada kasbon yang berjalan."})))}
+  box.hidden=!parts.length;box.replaceChildren(...parts)}
+
 $("#tProg").addEventListener("change",()=>{fillItemSelect("");updInfo();renderAI()});
 $("#tItem").addEventListener("change",()=>{const r=curItem();if(!ED.id&&!ED.kasId&&r&&!$("#tUr").value.trim())$("#tUr").value="Pembayaran "+r.u.toLowerCase().trim();updInfo();renderAI()});
 ["#tNom","#tMet"].forEach(s=>$(s).addEventListener("input",updInfo));
@@ -632,10 +724,11 @@ async function addLog(aksi,ringkas,ref){try{await S.db.collection("log").add({at
 $("#fT").addEventListener("submit",async e=>{
   e.preventDefault();const pk=$("#tProg").value;const r=curItem();const nom=Math.round(+$("#tNom").value||0);
   if(!pk){toast("Pilih kategori program.");return}if(pk!=="non"&&!r&&!ED.lama){toast("Pilih item RAB.");return}if(r&&locked(r)&&r.row!==ED.rabRow){toast("Item ini sudah terealisasi di tahap 1 dan terkunci.");return}if(!(nom>0)){toast("Isi nominal.");return}
+  if(ED.kasbonId){const kk=S.kasAll.find(x=>x.id===ED.kasbonId);if(kk&&kk.kbInfo){const cur=ED.kasDoc&&ED.kasDoc.kasbonId===kk.id&&(ED.kasDoc.st||"menunggu")!=="ditolak"?(ED.kasDoc.keluar||0):0;const maks=kk.kbInfo.sisaLapor+cur;if(nom>maks){toast(`Nominal melebihi sisa kasbon yang belum dilaporkan (${rp(maks)}).`);return}}}
   const btn=$("#tSave");btn.disabled=true;btn.textContent="Menyimpan…";
   try{
     const now=new Date().toISOString();const f={tanggal:$("#tTgl").value||null,uraian:$("#tUr").value.trim(),penyedia:$("#tPen").value.trim(),kontak:$("#tKon").value.trim(),metode:$("#tMet").value,ket:$("#tKet").value.trim()};
-    const kasBase=d=>{const x={...(ED.kasDoc||{}),tanggal:f.tanggal,deskripsi:f.uraian,masuk:0,keluar:nom,akun:f.metode,sumber:null,rek:f.penyedia,kontak:f.kontak,ket:f.ket,by:ED.kasDoc?.by||S.me,at:ED.kasDoc?.at||now,updBy:S.me,updAt:now,...d};delete x.id;return x};
+    const kasBase=d=>{const x={...(ED.kasDoc||{}),tanggal:f.tanggal,deskripsi:f.uraian,masuk:0,keluar:nom,akun:f.metode,sumber:null,rek:f.penyedia,kontak:f.kontak,ket:f.ket,by:ED.kasDoc?.by||S.me,at:ED.kasDoc?.at||now,updBy:S.me,updAt:now,...(ED.kasbonId?{kasbonId:ED.kasbonId}:{}),...d};delete x.id;return x};
     let msg="Tersimpan.",pl=0;
     if(ED.lama&&!ED.id&&pk!=="non"){ // kas lama yang bebanDI-nya sudah ada di realisasi data awal
       const di=Math.min(ED.kasDoc.bebanDI||0,nom);pl=nom-di;
@@ -650,7 +743,7 @@ $("#fT").addEventListener("submit",async e=>{
       const sisa=sisaItem(r.row,ED.id);const di=Math.min(nom,sisa);pl=nom-di;
       const ref=ED.id?S.db.doc("trx/"+ED.id):S.db.collection("trx").doc();
       const wantKas=!(ED.id&&!ED.kasId);let kasId=ED.kasId||null;if(wantKas&&!kasId)kasId=S.db.collection("kas").doc().id;
-      const doc={rabRow:r.row,...f,nominal:nom,di,pelasty:pl,noBukti:$("#tNo").value.trim()||ED.noBukti||nextNoBukti(),files:ED.files,ai:ED.ai||null,kasId:wantKas?kasId:null,legacy:!!ED.legacy,seq:ED.seq||null,catatan:ED.catatan||null,by:ED.by||S.me,at:ED.at||now,updBy:S.me,updAt:now};
+      const doc={rabRow:r.row,...f,nominal:nom,di,pelasty:pl,noBukti:$("#tNo").value.trim()||ED.noBukti||nextNoBukti(),files:ED.files,ai:ED.ai||null,kasId:wantKas?kasId:null,legacy:!!ED.legacy,seq:ED.seq||null,kasbonId:ED.kasbonId||null,catatan:ED.catatan||null,by:ED.by||S.me,at:ED.at||now,updBy:S.me,updAt:now};
       await ref.set(doc);
       if(wantKas)await S.db.doc("kas/"+kasId).set(kasBase({bebanDI:di,bebanPelasty:pl,program:progOfRow(r.row),rabRow:r.row,trxId:ref.id,noBukti:doc.noBukti,files:null,ai:null,ket:f.ket||(pl?`Kelebihan pagu ${rp(pl)} ditanggung kas PELASTY`:"")}));
       await addLog(ED.id||ED.kasId?"ubah":"tambah",`${doc.uraian} · ${rp(nom)}${pl?` (beban kas PELASTY ${rp(pl)})`:""}`,ref.id);
@@ -931,7 +1024,7 @@ renderAll();
   if(S.canWrite===false||!S.me){["#btnNew","#btnIn","#btnKasAI"].forEach(s=>$(s).hidden=true)}renderWho();
   const timer=setTimeout(()=>{$("#status").textContent="Data belum terjangkau; angka di layar mungkin belum terbaru."},10000);
   const done=()=>{if(S.loaded.trx&&S.loaded.kas){clearTimeout(timer);$("#status").textContent=S.canWrite===false?"Mode lihat saja: Anda dapat membaca laporan, tetapi tidak menginput.":""}};
-  const sub=(name)=>db.collection(name).onSnapshot(snap=>{{const all=snap.docs.map(d=>({id:d.id,...d.data()}));if(name==="log")S.log=all;else{S[name+"All"]=all;S[name]=all.filter(x=>x.st==="disetujui")}}if(!snap.metadata.fromCache)S.loaded[name]=true;done();renderAll();resolveNames()},err=>{clearTimeout(timer);$("#status").textContent="Gagal memuat data ("+err.code+").";});
+  const sub=(name)=>db.collection(name).onSnapshot(snap=>{{const all=snap.docs.map(d=>({id:d.id,...d.data()}));if(name==="log")S.log=all;else{if(name==="kas")normKasbon(all);S[name+"All"]=all;S[name]=all.filter(x=>x.st==="disetujui")}}if(!snap.metadata.fromCache)S.loaded[name]=true;done();renderAll();resolveNames()},err=>{clearTimeout(timer);$("#status").textContent="Gagal memuat data ("+err.code+").";});
   sub("trx");sub("kas");sub("log");
 })();
 </script>
