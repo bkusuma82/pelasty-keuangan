@@ -340,7 +340,7 @@ function renderRingkasan(){
     tile("di","Dana tahap 2 tersedia",rp(danaTersedia()),`Sisa tahap 1 ${rp(CFG.saldoAwal)} + pencairan ${rp(CFG.pencairan)}`),
     tile("di","Realisasi Dana Indonesiana Tahap-2",rp(di),`${S.trx.length} transaksi`),
     tile("di","Saldo Dana Indonesiana",rp(danaTersedia()-di),di>danaTersedia()?"Minus: belanja melebihi dana cair":"Belum dibelanjakan"),
-    tile("pl","Ditanggung kas PELASTY",rp(pl),`Kelebihan pagu RAB ${rp(plOver)} · belanja di luar RAB ${rp(pl-plOver)}`),
+    tile("pl","Sisa Kas PELASTY",rp(ks.tunai+ks.mandiri-(danaTersedia()-di)),(ks.tunai+ks.mandiri-(danaTersedia()-di)<0?"Minus · ":"")+"Saldo buku kas − Saldo Dana Indonesiana"),
     tile("pl","Saldo buku kas",rp(ks.tunai+ks.mandiri),`Tunai ${rp(ks.tunai)} · Mandiri ${rp(ks.mandiri)}`),
     tile("at","Perlu perhatian",String(at.length),"Lihat daftar di bawah"));
   const groups=[];RAB.forEach(r=>{const key=r.ss?r.sub+" › "+r.ss:r.sub;let g=groups.find(x=>x.key===key);if(!g){g={key,label:r.ss||r.sub.replace(/^[\d.]+\s/,""),pagu:0,di:0,pl:0};groups.push(g)}g.pagu+=r.pagu;g.di+=by[r.row].di;g.pl+=by[r.row].pl});
