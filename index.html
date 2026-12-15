@@ -406,7 +406,7 @@ function renderArus(){
 }
 function renderKas(){
   const ks=kasSaldo();
-  $("#ktiles").replaceChildren(tile("pl","Saldo tunai",rp(ks.tunai)),tile("pl","Saldo rekening Mandiri",rp(ks.mandiri)),tile("pl","Dana PELASTY sendiri",rp(ks.masukPL-ks.bebanPL),`Masuk ${rp(ks.masukPL)} − beban ${rp(ks.bebanPL)}`),tile("at","Belum dipetakan",rp(ks.unmapped),"Pengeluaran tanpa pembagian beban"));
+  $("#ktiles").replaceChildren(tile("pl","Saldo tunai",rp(ks.tunai)),tile("pl","Saldo rekening Mandiri",rp(ks.mandiri)),tile("pl","Sisa Kas PELASTY",rp(ks.tunai+ks.mandiri-(danaTersedia()-totDI())),(ks.tunai+ks.mandiri-(danaTersedia()-totDI())<0?"Minus · ":"")+"Saldo buku kas − Saldo Dana Indonesiana"),tile("at","Belum dipetakan",rp(ks.unmapped),"Pengeluaran tanpa pembagian beban"));
   const rec=Object.fromEntries([...PROG.map(p=>p.k),"non","_"].map(x=>[x,{pagu:0,real:0,kel:0,di:0,pl:0,n:0}]));
   RAB.forEach(r=>{const p=progOfRow(r.row);if(p)rec[p].pagu+=r.pagu||0});
   S.trx.forEach(x=>{const p=progOfRow(x.rabRow);if(p)rec[p].real+=x.di||0});
@@ -1009,7 +1009,7 @@ $("#btnExport").addEventListener("click",async()=>{
     const st=s3.addRow(["","","Saldo Total"]);st.getCell(5).value={formula:`E${tt.number}-F${tt.number}`};
     const sc=s3.addRow(["","","Cash"]);sc.getCell(5).value={formula:`SUMIF($G$${k0}:$G$${k1},"cash",$E$${k0}:$E$${k1})-SUMIF($G$${k0}:$G$${k1},"cash",$F$${k0}:$F$${k1})`};
     const sm=s3.addRow(["","","Rekening Mandiri"]);sm.getCell(5).value={formula:`SUMIF($G$${k0}:$G$${k1},"transfer",$E$${k0}:$E$${k1})-SUMIF($G$${k0}:$G$${k1},"transfer",$F$${k0}:$F$${k1})`};
-    const sp=s3.addRow(["","","Dana PELASTY sendiri"]);sp.getCell(5).value={formula:`SUMIF($I$${k0}:$I$${k1},"PELASTY",$E$${k0}:$E$${k1})-K${tt.number}`};
+    const sp=s3.addRow(["","","Sisa Kas PELASTY (Saldo Total − Saldo Dana Indonesiana)"]);sp.getCell(5).value={formula:`E${st.number}-(${Math.round(danaTersedia()-totDI())})`};
     [tt,st,sc,sm,sp].forEach(r=>{r.font={bold:true};[5,6,10,11].forEach(c=>r.getCell(c).numFmt=money)});
     s3.addRow([]);s3.addRow(["","","Rekap per kategori program"]).font={bold:true};
     hdr(s3.addRow(["","","Kategori Program","","","Pengeluaran","","","","Beban Dana Indonesiana","Beban Kas PELASTY"]));
