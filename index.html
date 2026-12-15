@@ -995,7 +995,7 @@ $("#btnExport").addEventListener("click",async()=>{
     s3.addRow(["","LAPORAN KAS PERKUMPULAN GUNUNG KAWI LESTARI (PELASTY)"]).font={bold:true,size:13};
     hdr(s3.addRow(["","No","Deskripsi","Tanggal","Pemasukan","Pengeluaran","Keterangan","Rek Tujuan / Penerima","Sumber Dana","Beban Dana Indonesiana","Beban Kas PELASTY","Catatan","Kategori Program"]));
     const list=[...S.kas].sort((a,b)=>(a.tanggal||"").localeCompare(b.tanggal||"")||(a.seq||0)-(b.seq||0)||(a.at||"").localeCompare(b.at||""));const k0=s3.lastRow.number+1;
-    list.forEach((x,i)=>{const r=s3.addRow(["",i+1,x.deskripsi,dt(x.tanggal),x.masuk||null,x.keluar||null,x.akun==="tunai"?"cash":"transfer",x.rek||"",x.masuk?(x.sumber==="pelasty"?"PELASTY":"Dana Indonesiana"):"",x.keluar?(x.bebanDI||0):null,x.keluar?(x.bebanPelasty||0):null,x.ket||"",x.keluar?(PROGBY[progOfKas(x)]?.n||"Belum dikategorikan"):""]);r.getCell(4).numFmt="dd/mm/yyyy";[5,6,10,11].forEach(c=>r.getCell(c).numFmt=money);r.eachCell({includeEmpty:true},c=>c.border=thin)});
+    list.forEach((x,i)=>{const r=s3.addRow(["",i+1,x.deskripsi,dt(x.tanggal),x.masuk||null,x.keluar||null,x.akun==="tunai"?"cash":"transfer",x.rek||"",x.masuk?(x.sumber==="pelasty"?"PELASTY":"Dana Indonesiana"):"",x.keluar?(x.bebanDI||0):null,x.keluar?(x.bebanPelasty||0):null,x.ket||"",x.keluar?(x.kasbon?"Kasbon belum dipertanggungjawabkan":(PROGBY[progOfKas(x)]?.n||"Belum dikategorikan")):""]);r.getCell(4).numFmt="dd/mm/yyyy";[5,6,10,11].forEach(c=>r.getCell(c).numFmt=money);r.eachCell({includeEmpty:true},c=>c.border=thin)});
     const k1=s3.lastRow.number;s3.addRow([]);
     const tt=s3.addRow(["","","Total"]);tt.getCell(5).value={formula:`SUM(E${k0}:E${k1})`};tt.getCell(6).value={formula:`SUM(F${k0}:F${k1})`};tt.getCell(10).value={formula:`SUM(J${k0}:J${k1})`};tt.getCell(11).value={formula:`SUM(K${k0}:K${k1})`};
     const st=s3.addRow(["","","Saldo Total"]);st.getCell(5).value={formula:`E${tt.number}-F${tt.number}`};
@@ -1005,7 +1005,7 @@ $("#btnExport").addEventListener("click",async()=>{
     [tt,st,sc,sm,sp].forEach(r=>{r.font={bold:true};[5,6,10,11].forEach(c=>r.getCell(c).numFmt=money)});
     s3.addRow([]);s3.addRow(["","","Rekap per kategori program"]).font={bold:true};
     hdr(s3.addRow(["","","Kategori Program","","","Pengeluaran","","","","Beban Dana Indonesiana","Beban Kas PELASTY"]));
-    [...PROG.map(p=>p.n),NONDI.n,"Belum dikategorikan"].forEach(n=>{const r=s3.addRow(["","",n]);[[6,"F"],[10,"J"],[11,"K"]].forEach(([c,L])=>{r.getCell(c).value={formula:`SUMIF($M$${k0}:$M$${k1},C${r.number},${L}$${k0}:${L}$${k1})`};r.getCell(c).numFmt=money});r.eachCell({includeEmpty:true},c=>c.border=thin)});
+    [...PROG.map(p=>p.n),NONDI.n,"Kasbon belum dipertanggungjawabkan","Belum dikategorikan"].forEach(n=>{const r=s3.addRow(["","",n]);[[6,"F"],[10,"J"],[11,"K"]].forEach(([c,L])=>{r.getCell(c).value={formula:`SUMIF($M$${k0}:$M$${k1},C${r.number},${L}$${k0}:${L}$${k1})`};r.getCell(c).numFmt=money});r.eachCell({includeEmpty:true},c=>c.border=thin)});
     [3,5,46,12,14,14,11,20,16,16,16,36,32].forEach((w,i)=>s3.getColumn(i+1).width=w);
     const buf=await wb.xlsx.writeBuffer();
     await dl.save({filename:`Laporan_Penggunaan_Dana_Indonesiana_PELASTY_${new Date().toISOString().slice(0,10)}.xlsx`,data:new Blob([buf])});
