@@ -338,7 +338,7 @@ function renderRingkasan(){
   const at=attention();const ks=kasSaldo();
   $("#tiles").replaceChildren(
     tile("di","Dana tahap 2 tersedia",rp(danaTersedia()),`Sisa tahap 1 ${rp(CFG.saldoAwal)} + pencairan ${rp(CFG.pencairan)}`),
-    tile("di","Realisasi Dana Indonesiana",rp(di),`${S.trx.length} transaksi`),
+    tile("di","Realisasi Dana Indonesiana Tahap-2",rp(di),`${S.trx.length} transaksi`),
     tile("di","Saldo Dana Indonesiana",rp(danaTersedia()-di),di>danaTersedia()?"Minus: belanja melebihi dana cair":"Belum dibelanjakan"),
     tile("pl","Ditanggung kas PELASTY",rp(pl),`Kelebihan pagu RAB ${rp(plOver)} · belanja di luar RAB ${rp(pl-plOver)}`),
     tile("pl","Saldo buku kas",rp(ks.tunai+ks.mandiri),`Tunai ${rp(ks.tunai)} · Mandiri ${rp(ks.mandiri)}`),
