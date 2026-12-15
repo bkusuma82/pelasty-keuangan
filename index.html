@@ -51,7 +51,7 @@ nav.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--emas)}
     <div class="acts"><button class="btn" id="btnExport" type="button">Unduh Excel laporan</button><a class="btn pri" href="#input">Input data</a></div>
   </div>
   <nav class="tabs" aria-label="Bagian">
-    <a href="#ringkasan">Ringkasan</a><a href="#realisasi">Laporan realisasi</a><a href="#arus-kas">Laporan arus kas</a><a href="#kas-pelasty">Laporan kas PELASTY</a><a href="#input">Input data</a><a href="#riwayat">Riwayat perubahan</a><a href="#anggota" id="navAnggota" hidden>Anggota</a>
+    <a href="#ringkasan">Ringkasan</a><a href="#realisasi">Laporan realisasi</a><a href="#arus-kas">Laporan arus kas</a><a href="#kas-pelasty">Laporan kas PELASTY</a><a href="#input">Input data</a><a href="#riwayat">Riwayat perubahan</a><a href="#identitas">Identitas &amp; TTD</a><a href="#anggota" id="navAnggota" hidden>Anggota</a>
   </nav>
 </div></header>
 <div class="status" id="status" role="status">Memuat data bersama…</div><div class="status" id="whoami" style="margin-top:2px"></div>
@@ -131,7 +131,23 @@ td.over{color:var(--bad);font-weight:700}
 <section class="view" id="v-anggota" hidden>
   <div class="panel"><h2>Anggota yang boleh membuka aplikasi</h2><p class="lead">Hanya email Google di daftar ini yang bisa masuk. <b>Pembaca</b> hanya melihat laporan; <b>Penginput</b> bisa menambah, mengubah, dan menghapus transaksi; <b>Admin</b> juga mengelola daftar ini.</p>
   <form id="fM" class="tools" style="align-items:flex-end"><div class="f"><label for="mNama">Nama</label><input id="mNama" placeholder="mis. Indratno Subur Purwo"></div><div class="f"><label for="mEmail">Email Google</label><input id="mEmail" type="email" required placeholder="nama@gmail.com"></div><div class="f"><label for="mRole">Peran</label><select id="mRole"><option value="viewer">Mengetahui / pembaca (mis. Ketua)</option><option value="editor">Penginput</option><option value="admin">Bendahara</option></select></div><button class="btn pri" type="submit">Tambah</button></form>
-  <div class="tablewrap"><table id="tblM"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  <div class="tablewrap"><table id="tblM"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Jabatan di kuitansi</th><th></th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section class="view" id="v-identitas" hidden>
+  <div class="panel"><h2>Kop kuitansi &amp; surat</h2><p class="lead">Logo dan alamat ini dipakai di kop kuitansi dan surat pemesanan. Hanya bendahara yang bisa mengubahnya.</p>
+    <div class="tools" style="align-items:flex-start;flex-wrap:wrap">
+      <div class="f"><label for="iLogo">Logo PELASTY (PNG/JPG)</label><input id="iLogo" type="file" accept="image/png,image/jpeg"><div id="iLogoPrev" style="margin-top:8px"></div></div>
+      <div class="f" style="flex:1;min-width:260px"><label for="iAlamat">Alamat sekretariat</label><textarea id="iAlamat" rows="3" placeholder="Jalan, desa, kecamatan, kabupaten, kode pos"></textarea>
+        <label for="iKontak" style="margin-top:8px">Kontak (telepon / email, opsional)</label><input id="iKontak" placeholder="Telp. 08xx · email@..."></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn pri" type="button" id="iSaveKop">Simpan kop</button></div></div>
+  <div class="panel"><h2>Tanda tangan saya</h2>
+    <p class="lead">Unggah foto/scan tanda tangan <b>Anda sendiri</b> di kertas putih. Tanda tangan dicetak otomatis pada kuitansi dan surat pemesanan <b>setelah transaksi disetujui bendahara</b>, sesuai jabatan Anda (Ketua atau Bendahara, diatur di menu Anggota). Kuitansi yang masih menunggu persetujuan tetap berstatus draf tanpa tanda tangan.</p>
+    <p class="note" id="iJab"></p>
+    <div class="tools" style="align-items:flex-end"><div class="f"><label for="iTtd">Gambar tanda tangan</label><input id="iTtd" type="file" accept="image/png,image/jpeg"></div><button class="btn" type="button" id="iTtdDel">Hapus tanda tangan saya</button></div>
+    <div id="iTtdPrev" style="margin-top:10px"></div>
+    <p class="note" id="iTtdStat" style="margin-top:10px"></p></div>
 </section>
 
 <section class="view" id="v-riwayat" hidden>
@@ -146,6 +162,7 @@ dialog{border:none;border-radius:12px;padding:0;width:min(860px,96vw);max-height
 .docp table{width:100%;border-collapse:collapse;margin:8px 0}.docp td,.docp th{border:1px solid #444;padding:4px 6px;font-size:12px;vertical-align:top}.docp th{background:#eee}.docp td.n{text-align:right;white-space:nowrap}
 .docp .kv{display:grid;grid-template-columns:150px 12px 1fr;gap:4px 0;margin:6px 0}.docp .sig{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.docp .sig .sp{height:64px}
 .docp .mat{border:1px dashed #888;width:90px;height:56px;font-size:10px;color:#666;display:flex;align-items:center;justify-content:center;text-align:center;margin:6px 0}
+.docp .kop{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;gap:8px;border-bottom:3px double #111;padding-bottom:8px;margin-bottom:12px}.docp .kop img{max-width:70px;max-height:70px}.docp .kop .kn{font-weight:700;font-size:15px;text-align:center}.docp .kop .ka{font-size:11px;text-align:center}.docp img.ttd{height:64px;max-width:180px;object-fit:contain;display:block}.docp .draft{background:#fde8e8;color:#a00;font-size:11px;text-align:center;padding:4px;margin-bottom:10px;border-radius:4px}
 .docp .ft{font-size:10px;color:#777;text-align:center;margin-top:20px}.doclinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 dialog::backdrop{background:rgba(20,22,30,.5)}
 .dlg{display:grid;grid-template-rows:auto 1fr auto;max-height:92vh}
@@ -180,7 +197,7 @@ dialog::backdrop{background:rgba(20,22,30,.5)}
       <div class="f"><label for="tPen">Nama penerima / penyedia</label><input type="text" id="tPen"></div>
       <div class="f"><label for="tKon">Kontak penyedia (wajib di kuitansi)</label><input type="text" id="tKon" placeholder="No. HP / telepon"></div>
       <div class="f"><label for="tMet">Cara bayar / akun kas</label><select id="tMet"><option value="tunai">Tunai</option><option value="mandiri">Transfer (rekening Mandiri)</option></select></div>
-      <div class="f"><label for="tNo">No bukti</label><input type="text" id="tNo" placeholder="mis. 021"></div>
+      <div class="f"><label for="tNo">No bukti (otomatis)</label><input type="text" id="tNo" readonly placeholder="terbit setelah disetujui" title="Nomor bukti dan kuitansi dibuat otomatis berdasarkan urutan tanggal transaksi yang sudah disetujui bendahara."></div>
     </div>
     <div id="tAlloc"></div>
     <div id="tDocs"></div>
@@ -354,7 +371,7 @@ function renderTrxList(r,a){
   a.tx.forEach(t=>{const c=completeness(t);
     box.append(h("div",{class:"trx"},h("div",null,
       h("div",null,h("b",{text:t.uraian||r.u})),
-      h("div",{class:"meta",text:`${fdate(t.tanggal)} · ${t.penyedia||"penerima belum diisi"} · ${t.metode==="mandiri"?"transfer Mandiri":"tunai"} · no bukti ${t.noBukti||"—"} · diinput ${nm(t.by)}${t.legacy?" · data awal dari Excel":""}`}),
+      h("div",{class:"meta",text:`${fdate(t.tanggal)} · ${t.penyedia||"penerima belum diisi"} · ${t.metode==="mandiri"?"transfer Mandiri":"tunai"} · no bukti ${noOf(t)||"—"} · diinput ${nm(t.by)}${t.legacy?" · data awal dari Excel":""}`}),
       h("div",{class:"chips"},h("span",{class:"chip mute",text:`Dibayar ${rp(t.nominal)}`}),h("span",{class:"chip ok",text:`Beban DI ${rp(t.di)}`}),t.pelasty?h("span",{class:"chip pl",text:`Beban PELASTY ${rp(t.pelasty)}`}):null,
         h("span",{class:"chip "+(c.ok?"ok":"warn"),text:c.ok?"Bukti lengkap":`Kurang ${c.missing.length} bukti`}),
         t.ai?h("span",{class:"chip "+({sesuai:"ok",perlu_dicek:"warn",tidak_sesuai:"bad"}[t.ai.relevansi]||"mute"),text:`AI: ${({sesuai:"sesuai RAB",perlu_dicek:"perlu dicek",tidak_sesuai:"tidak sesuai"}[t.ai.relevansi]||"—")} (${t.ai.skor??"?"})`}):h("span",{class:"chip mute",text:"Belum diperiksa AI"})),
@@ -369,7 +386,7 @@ function renderArus(){
   const add=(tgl,ind,nb,pen,ur,m,k)=>{saldo+=(m||0)-(k||0);no++;rows.push(h("tr",null,h("td",{text:no}),h("td",{text:fdate(tgl)}),h("td",{text:ind||""}),h("td",{text:nb||""}),h("td",{text:pen||""}),h("td",{text:ur}),h("td",{class:"num",text:m?nf(m):""}),h("td",{class:"num",text:k?nf(k):""}),h("td",{class:"num"+(saldo<0?" over":""),text:nf(saldo)})))};
   add(CFG.tglSaldoAwal,"","","","Sisa dana RAB tahap 1",CFG.saldoAwal,0);
   add(CFG.tglPencairan,"","","","Pencairan dana tahap 2 setelah dikurangi pajak LPDP 2%",CFG.pencairan,0);
-  let keluar=0;trxSorted().forEach(t=>{if(!t.di)return;keluar+=t.di;const r=RABBY[t.rabRow];add(t.tanggal,r?(r.ind===1?"Pengelolaan Organisasi":"Program Publik"):"",t.noBukti,t.penyedia,t.uraian,0,t.di)});
+  let keluar=0;trxSorted().forEach(t=>{if(!t.di)return;keluar+=t.di;const r=RABBY[t.rabRow];add(t.tanggal,r?(r.ind===1?"Pengelolaan Organisasi":"Program Publik"):"",noOf(t),t.penyedia,t.uraian,0,t.di)});
   rows.push(h("tr",{class:"tot"},h("td",{colspan:6,text:"Jumlah"}),h("td",{class:"num",text:nf(CFG.saldoAwal+CFG.pencairan)}),h("td",{class:"num",text:nf(keluar)}),h("td",{class:"num",text:nf(saldo)})));
   $("#tblA tbody").replaceChildren(...rows);
   const nilai=keluar+CFG.pajakLPDP;
@@ -406,6 +423,13 @@ function renderLog(){
 function nm(id){return id?(S.names[id]||id):"Data awal Excel"}
 function renderWho(){const w=$("#whoami");if(!w)return;const R={admin:"bendahara",editor:"penginput",viewer:"mengetahui"}[window.__ROLE]||"-";w.replaceChildren(document.createTextNode(`Masuk sebagai ${S.names[S.me]||S.me} (${S.me}) · peran: ${R}${window.__ROLE==="viewer"?" — dapat membaca laporan dan memantau data yang menunggu persetujuan":window.__ROLE==="admin"?" — input Anda langsung disetujui; input anggota lain perlu Anda setujui":" — input Anda tampil di laporan setelah disetujui bendahara"}. `),h("button",{class:"btn sm",type:"button",onclick:()=>window.__logout()},"Keluar"))}
 async function resolveNames(){if(!S.user||!S.user.profiles)return;const ids=[...new Set([...S.trxAll.map(t=>t.by),...S.log.map(l=>l.by),...S.kasAll.map(k=>k.by),...S.kasAll.map(k=>k.updBy),...S.trxAll.map(t=>t.updBy),...S.trxAll.map(t=>t.apBy),...S.kasAll.map(k=>k.apBy),S.me].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;try{const ps=await S.user.profiles(ids);ids.forEach(i=>S.names[i]=(ps[i]&&ps[i].name)||i);renderAll();renderWho()}catch(e){}}
+let NUM={};
+function buildNum(){NUM={};const c={di:0,pl:0};entries().forEach(e=>{const k=e.k,x=e.t;if(k&&k.masuk)return;const o=k||x;if((o.st||"menunggu")!=="disetujui"||!o.tanggal)return;
+  const di=((k?k.bebanDI:x.di)||0)>0;const key=di?"di":"pl";const seq=String(++c[key]).padStart(3,"0");const tg=o.tanggal,y=tg.slice(0,4),m=ROM[+tg.slice(5,7)-1];
+  const v={bukti:(di?"DI-":"PL-")+seq,kw:`${seq}/KW-${di?"DI":"PL"}/PELASTY/${m}/${y}`,sp:`${seq}/SP${di?"":"-PL"}/PELASTY/${m}/${y}`};
+  if(k){NUM["k:"+k.id]=v;if(k.trxId)NUM["t:"+k.trxId]=v}if(x){NUM["t:"+x.id]=v;if(x.kasId)NUM["k:"+x.kasId]=v}})}
+function numOf(o){if(!o)return null;return (o.id&&(NUM["t:"+o.id]||NUM["k:"+o.id]))||(o.kid&&NUM["k:"+o.kid])||(o.kasId&&NUM["k:"+o.kasId])||(o.trxId&&NUM["t:"+o.trxId])||null}
+const noOf=o=>{const n=numOf(o);return n?n.bukti:""};
 function entries(){const out=[];S.kasAll.forEach(k=>{const tx=k.trxId?S.trxAll.find(x=>x.id===k.trxId):null;out.push({k,t:tx||null})});
   S.trxAll.forEach(x=>{if(!x.kasId||!S.kasAll.some(k=>k.id===x.kasId))out.push({k:null,t:x})});
   return out.sort((a,b)=>((a.k||a.t).tanggal||"").localeCompare((b.k||b.t).tanggal||"")||((a.k||a.t).seq||0)-((b.k||b.t).seq||0)||((a.k||a.t).at||"").localeCompare((b.k||b.t).at||""))}
@@ -418,7 +442,7 @@ function renderInput(){const tb=$("#tblI tbody");if(!tb)return;const q=($("#qi")
     const hay=[v.uraian,v.penyedia,k&&k.deskripsi,k&&k.rek].join(" ").toLowerCase();if(q&&!hay.includes(q))return;
     T.m+=masuk?k.masuk:0;T.k+=keluar;T.d+=di;T.p+=pl;
     rows.push(h("tr",null,h("td",{text:i+1}),h("td",{text:fdate((k||x).tanggal)}),
-      h("td",null,h("b",{text:masuk?k.deskripsi:(v.uraian||"")}),h("div",{class:"note",text:[masuk?(k.sumber==="pelasty"?"dana PELASTY":"Dana Indonesiana"):v.penyedia,(k||x).akun==="tunai"||v.metode==="tunai"?"tunai":"Mandiri",v.noBukti?"no. "+v.noBukti:"",x&&x.legacy?"data awal Excel":""].filter(Boolean).join(" · ")}),masuk?null:h("div",{style:"margin-top:4px"},viewLinks(v,{quiet:true}))),
+      h("td",null,h("b",{text:masuk?k.deskripsi:(v.uraian||"")}),h("div",{class:"note",text:[masuk?(k.sumber==="pelasty"?"dana PELASTY":"Dana Indonesiana"):v.penyedia,(k||x).akun==="tunai"||v.metode==="tunai"?"tunai":"Mandiri",noOf(x||k)?"no. "+noOf(x||k):"",x&&x.legacy?"data awal Excel":""].filter(Boolean).join(" · ")}),masuk?null:h("div",{style:"margin-top:4px"},viewLinks(v,{quiet:true}))),
       h("td",null,masuk?h("span",{class:"chip ok",text:"Pemasukan"}):pk?[PROGBY[pk].n,item?h("div",{class:"note",text:item.u.slice(0,70)}):null]:h("span",{class:"chip warn",text:"belum dikategorikan"})),
       h("td",{class:"num",text:masuk?nf(k.masuk):""}),h("td",{class:"num",text:keluar?nf(keluar):""}),h("td",{class:"num",text:di?nf(di):""}),h("td",{class:"num",style:pl?"color:var(--sogan);font-weight:700":"",text:pl?nf(pl):""}),
       h("td",null,masuk?h("span",{class:"chip mute",text:"—"}):h("span",{class:"chip "+(miss.length?"warn":"ok"),title:miss.join(", "),text:miss.length?`kurang ${miss.length}`:"lengkap"}),miss.length?h("div",{class:"note",text:miss.slice(0,3).join(", ")+(miss.length>3?"…":"")}):null),
@@ -448,18 +472,37 @@ function askReason(e){const ta=h("textarea",{rows:3,style:"width:100%",placehold
 function renderPending(){const el=$("#pendInfo");if(!el)return;const n=entries().filter(e=>((e.k||e.t).st||"menunggu")==="menunggu").length;
   el.hidden=!n;el.textContent=n?(window.__ROLE==="admin"?`${n} transaksi menunggu persetujuan Anda. Laporan hanya memuat transaksi yang sudah disetujui.`:`${n} transaksi menunggu persetujuan bendahara dan belum masuk laporan.`):"";
   const a=document.querySelector('nav.tabs a[href="#input"]');if(a){a.dataset.base=a.dataset.base||a.textContent;a.textContent=a.dataset.base+(n?` (${n})`:"")}}
-function renderAll(){renderPending();renderRingkasan();renderRealisasi();renderArus();renderKas();renderInput();renderLog();renderMembers()}
+function renderAll(){buildNum();renderPending();renderRingkasan();renderRealisasi();renderArus();renderKas();renderInput();renderLog();renderMembers()}
 window.__rerender=()=>{renderAll();if($("#dlgT").open)renderSlots()};
 const ROLELBL={admin:"Bendahara (menyetujui & kelola anggota)",editor:"Penginput",viewer:"Mengetahui / pembaca (mis. Ketua)"};
-async function renderMembers(){const tb=$("#tblM tbody");if(!tb||window.__ROLE!=="admin")return;const {data,error}=await window.SB.from("members").select("*").order("added_at");if(error){tb.replaceChildren(h("tr",null,h("td",{colspan:4,text:"Gagal memuat: "+error.message})));return}
+async function renderMembers(){const tb=$("#tblM tbody");if(!tb||window.__ROLE!=="admin")return;const {data,error}=await window.SB.from("members").select("*").order("added_at");if(error){tb.replaceChildren(h("tr",null,h("td",{colspan:5,text:"Gagal memuat: "+error.message})));return}
   tb.replaceChildren(...data.map(m=>{const sel=h("select",{"aria-label":"Peran "+m.email},...["viewer","editor","admin"].map(r=>h("option",{value:r,text:ROLELBL[r]})));sel.value=m.role;sel.disabled=m.email===S.me;
     sel.addEventListener("change",async()=>{const {error}=await window.SB.from("members").update({role:sel.value}).eq("email",m.email);toast(error?"Gagal: "+error.message:"Peran diperbarui.");renderMembers()});
-    return h("tr",null,h("td",{text:m.name||"—"}),h("td",{text:m.email}),h("td",null,sel),h("td",null,m.email===S.me?h("span",{class:"note",text:"Anda"}):vbtn("Hapus",()=>confirmBox(`Hapus ${m.email} dari daftar anggota? Ia tidak bisa membuka aplikasi lagi.`,async()=>{const {error}=await window.SB.from("members").delete().eq("email",m.email);toast(error?"Gagal: "+error.message:"Dihapus.");renderMembers()}))))}))}
+    const jb=h("select",{"aria-label":"Jabatan "+m.email},h("option",{value:"",text:"—"}),h("option",{value:"ketua",text:"Ketua"}),h("option",{value:"bendahara",text:"Bendahara"}));jb.value=m.jabatan||"";
+    jb.addEventListener("change",async()=>{const v=jb.value||null;let er=null;if(v){const r1=await window.SB.from("members").update({jabatan:null}).eq("jabatan",v).neq("email",m.email);er=r1.error}if(!er){const r2=await window.SB.from("members").update({jabatan:v}).eq("email",m.email);er=r2.error}toast(er?"Gagal: "+er.message:"Jabatan diperbarui.");if(!er)try{await addLog("ubah",`Jabatan ${m.email}: ${v||"tidak ada"}`,"anggota")}catch(e){}await window.__loadIdn();renderMembers()});
+    return h("tr",null,h("td",{text:m.name||"—"}),h("td",{text:m.email}),h("td",null,sel),h("td",null,jb),h("td",null,m.email===S.me?h("span",{class:"note",text:"Anda"}):vbtn("Hapus",()=>confirmBox(`Hapus ${m.email} dari daftar anggota? Ia tidak bisa membuka aplikasi lagi.`,async()=>{const {error}=await window.SB.from("members").delete().eq("email",m.email);toast(error?"Gagal: "+error.message:"Dihapus.");renderMembers()}))))}))}
 
 /* ---- routing ---- */
-const VIEWS=["ringkasan","realisasi","arus-kas","kas-pelasty","input","riwayat","anggota"];
+const VIEWS=["ringkasan","realisasi","arus-kas","kas-pelasty","input","riwayat","identitas","anggota"];
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"ringkasan";if(v==="anggota"&&window.__ROLE!=="admin")v="ringkasan";VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v;const a=document.querySelector(`nav.tabs a[href="#${x}"]`);a.toggleAttribute("aria-current",x===v);if(x===v)a.setAttribute("aria-current","page")})}
-addEventListener("hashchange",route);route();
+addEventListener("hashchange",()=>{route();if(location.hash==="#identitas")renderIdentitas()});route();if(location.hash==="#identitas")renderIdentitas();
+/* ---- identitas: kop & tanda tangan ---- */
+function imgToData(file,maxW,maxH,whiteToAlpha){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("Gambar tidak bisa dibaca"));im.onload=()=>{
+  let w=im.naturalWidth,hh=im.naturalHeight;const sc=Math.min(1,maxW/w,maxH/hh);w=Math.round(w*sc);hh=Math.round(hh*sc);const c=document.createElement("canvas");c.width=w;c.height=hh;const x=c.getContext("2d");x.drawImage(im,0,0,w,hh);
+  if(whiteToAlpha){const d=x.getImageData(0,0,w,hh);const p=d.data;let minX=w,minY=hh,maxX=0,maxY=0;for(let i=0;i<p.length;i+=4){const l=(p[i]+p[i+1]+p[i+2])/3;if(l>185)p[i+3]=0;else{p[i+3]=Math.min(255,Math.round((185-l)*2.2));const q=i/4,px=q%w,py=(q/w)|0;if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py}}
+    x.putImageData(d,0,0);if(maxX>minX&&maxY>minY){const c2=document.createElement("canvas");c2.width=maxX-minX+1;c2.height=maxY-minY+1;c2.getContext("2d").drawImage(c,minX,minY,c2.width,c2.height,0,0,c2.width,c2.height);return res({img:c2.toDataURL("image/png"),w:c2.width,h:c2.height})}}
+  res({img:c.toDataURL("image/png"),w,h:hh})};im.src=fr.result};fr.readAsDataURL(file)})}
+const prevImg=(d,hh)=>d&&d.img?h("img",{src:d.img,alt:"",style:`max-height:${hh}px;max-width:260px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px`}):h("span",{class:"note",text:"Belum ada."});
+let KOPLOGO=null;
+async function renderIdentitas(){try{await window.__loadIdn()}catch(e){}const I=IDN();const adm=window.__ROLE==="admin";const k=I.kop||{};KOPLOGO=k.logo||null;
+  $("#iAlamat").value=k.alamat||"";$("#iKontak").value=k.kontak||"";$("#iLogoPrev").replaceChildren(prevImg(k.logo,80));["#iAlamat","#iKontak","#iLogo","#iSaveKop"].forEach(x=>$(x).disabled=!adm);
+  const meJ=Object.entries(I.jab||{}).find(([j,m])=>m.email===S.me);$("#iJab").textContent=meJ?`Jabatan Anda di dokumen: ${meJ[0]==="ketua"?"Ketua":"Bendahara"}.`:"Jabatan Anda belum diatur, jadi tanda tangan Anda belum dipakai di dokumen. Minta bendahara mengatur jabatan di menu Anggota.";
+  $("#iTtdPrev").replaceChildren(prevImg(I.ttd[S.me],90));
+  $("#iTtdStat").textContent=["ketua","bendahara"].map(j=>`${j==="ketua"?"Ketua":"Bendahara"}: ${I.jab[j]?(ttdOf(j)?"tanda tangan sudah ada":"belum mengunggah tanda tangan")+" ("+(I.jab[j].name||I.jab[j].email)+")":"jabatan belum diatur"}`).join(" · ")}
+$("#iLogo").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{KOPLOGO=await imgToData(f,400,400,false);$("#iLogoPrev").replaceChildren(prevImg(KOPLOGO,80))}catch(err){toast(err.message)}});
+$("#iSaveKop").addEventListener("click",async()=>{const data={alamat:$("#iAlamat").value.trim(),kontak:$("#iKontak").value.trim(),logo:KOPLOGO};const {error}=await window.SB.from("identitas").upsert({id:"kop",data});toast(error?"Gagal: "+error.message:"Kop tersimpan.");if(!error){try{await addLog("ubah","Kop kuitansi/surat diperbarui","kop")}catch(e){}renderIdentitas()}});
+$("#iTtd").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=await imgToData(f,900,400,true);const {error}=await window.SB.from("identitas").upsert({id:"ttd:"+S.me,data:d});toast(error?"Gagal: "+error.message:"Tanda tangan tersimpan.");if(!error){try{await addLog("ubah","Mengunggah tanda tangan untuk dokumen","ttd")}catch(e){}renderIdentitas()}}catch(err){toast(err.message)}e.target.value=""});
+$("#iTtdDel").addEventListener("click",()=>confirmBox("Hapus tanda tangan Anda? Dokumen berikutnya akan tampil tanpa tanda tangan Anda.",async()=>{const {error}=await window.SB.from("identitas").delete().eq("id","ttd:"+S.me);toast(error?"Gagal: "+error.message:"Tanda tangan dihapus.");if(!error){try{await addLog("hapus","Menghapus tanda tangan untuk dokumen","ttd")}catch(e){}renderIdentitas()}}));
 $("#q").addEventListener("input",renderRealisasi);$("#qi").addEventListener("input",renderInput);$("#fi").addEventListener("change",renderInput);$("#flt").addEventListener("change",renderRealisasi);
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
 
@@ -566,7 +609,7 @@ Balas HANYA satu objek JSON:
   }catch(e){const m={not_granted:"Akses AI tidak diizinkan.",rate_limited:"Batas pemakaian AI tercapai, coba lagi nanti.",image_rejected:"Gambar ditolak (format/ukuran).",invalid_json:"Jawaban AI tidak terbaca, coba lagi.",refused:"AI menolak memeriksa gambar ini."}[e.code]||"AI gagal: "+(e.message||e.code||"coba lagi");toast(m)}
   finally{const b=$("#btnAI");if(b){b.disabled=false;b.textContent="Periksa ulang dengan AI"}}
 }
-function setTrxForm(o){$("#tTgl").value=o.tanggal||new Date().toISOString().slice(0,10);$("#tNom").value=o.nominal??"";$("#tUr").value=o.uraian||"";$("#tPen").value=o.penyedia||"";$("#tKon").value=o.kontak||"";$("#tMet").value=o.metode||"tunai";$("#tNo").value=o.noBukti||"";$("#tKet").value=o.ket||""}
+function setTrxForm(o){$("#tTgl").value=o.tanggal||new Date().toISOString().slice(0,10);$("#tNom").value=o.nominal??"";$("#tUr").value=o.uraian||"";$("#tPen").value=o.penyedia||"";$("#tKon").value=o.kontak||"";$("#tMet").value=o.metode||"tunai";$("#tNo").value=noOf(o)||"";$("#tKet").value=o.ket||""}
 function showTrx(prog,row,title){$("#tProg").replaceChildren(...progOptions());$("#tProg").value=prog||"";fillItemSelect(row);$("#tTitle").textContent=title;updInfo();renderAI();renderDocs();$("#dlgT").showModal()}
 function openTrx(row,t){
   if(!S.db){toast("Database belum siap.");return}if(!S.me){toast("Masuk ke akun dulu agar penginput tercatat.");return}
@@ -724,44 +767,43 @@ function pdfTable(doc,x,y,cols,rows){const lh=5;doc.setFontSize(9);
 function rincianOf(d){const ai=(d.ai&&Array.isArray(d.ai.rincian))?d.ai.rincian.filter(x=>x&&x.nama):[];
   if(ai.length)return ai.map(x=>({nama:x.nama,spek:"",qty:x.qty??"",sat:"",harga:x.harga,jumlah:x.jumlah}));
   return [{nama:d.item||d.uraian,spek:d.spek||"",qty:1,sat:"paket",harga:d.jumlah,jumlah:d.jumlah}]}
-async function pdfKuitansi(d){const J=await loadJsPDF();const doc=new J({unit:"mm",format:"a4"});const W=210,L=20,R=190;let y=20;
+async function pdfKuitansi(d){const J=await loadJsPDF();const doc=new J({unit:"mm",format:"a4"});const W=210,L=20,R=190;pdfDraft(doc,d,W);let y=pdfKop(doc,W,L,R);
   doc.setFont("helvetica","bold");doc.setFontSize(11.5);
   const head=d.dana==="di"?`KUITANSI PELAKSANAAN PROGRAM PEMANFAATAN HASIL KELOLA DANA ABADI KEBUDAYAAN TAHUN ${(d.tanggal||"2026").slice(0,4)}`:"KUITANSI PEMBAYARAN";
-  const hl=doc.splitTextToSize(head,165);doc.text(hl,W/2,y,{align:"center"});y+=hl.length*5.5;doc.text(CFG.org.toUpperCase(),W/2,y,{align:"center"});y+=7;
-  doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.text("No. Bukti : "+(d.no||"......"),R,y,{align:"right"});y+=3;doc.setLineWidth(.4);doc.line(L,y,R,y);y+=8;
+  const hl=doc.splitTextToSize(head,165);doc.text(hl,W/2,y,{align:"center"});y+=hl.length*5.5+2;
+  doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.text("No. Kuitansi : "+(d.kw||"(terbit setelah disetujui)"),R,y,{align:"right"});y+=5;doc.text("No. Bukti : "+(d.no||"—"),R,y,{align:"right"});y+=3;doc.setLineWidth(.4);doc.line(L,y,R,y);y+=8;
   const kep=`${d.honor?"Honor ":""}${d.uraian}${d.kegiatan?` — kegiatan ${d.kegiatan}`:""}, bulan ${d.tanggal?BLN[+d.tanggal.slice(5,7)-1]:"......"} tahun ${(d.tanggal||"").slice(0,4)||"......"}, dengan rincian sebagai berikut:`;
   [["SUDAH TERIMA DARI",`Bendahara ${CFG.org}`],["JUMLAH UANG","Rp "+nf(d.jumlah)],["TERBILANG",terbilang(d.jumlah)],["UNTUK KEPERLUAN",kep]].forEach(([a,b],i)=>{const w=doc.splitTextToSize(b,118);doc.setFont("helvetica","bold");doc.text(a,L,y);doc.text(":",L+44,y);doc.setFont("helvetica",i===1?"bold":"normal");doc.text(w,L+48,y);y+=w.length*5.2+2.5});
   y=pdfTable(doc,L,y,[{t:"No",w:10},{t:"Rincian",w:80},{t:"Qty",w:16,r:1},{t:"Harga (Rp)",w:32,r:1},{t:"Jumlah (Rp)",w:32,r:1}],rincianOf(d).map((x,i)=>[i+1,x.nama,x.qty,x.harga!=null&&x.harga!==""?nf(x.harga):"",x.jumlah!=null?nf(x.jumlah):""]))+10;
-  if(y>205){doc.addPage();y=25}
-  doc.text("Setuju dibayar",L,y);doc.text("Lunas dibayar tgl. "+tglPanjang(d.tanggal),120,y);y+=5;doc.text("Ketua",L,y);doc.text("Bendahara",120,y);y+=24;
+  if(y>195){doc.addPage();y=25}
+  doc.text("Setuju dibayar",L,y);doc.text("Lunas dibayar tgl. "+tglPanjang(d.tanggal),120,y);y+=5;doc.text("Ketua",L,y);doc.text("Bendahara",120,y);pdfSig(doc,"ketua",d,L,y+1.5);pdfSig(doc,"bendahara",d,120,y+1.5);y+=24;
   doc.setFont("helvetica","bold");doc.text(CFG.ketua,L,y);doc.text(CFG.bendahara,120,y);doc.setFont("helvetica","normal");y+=14;
   doc.text(`${CFG.kota}, ${tglPanjang(d.tanggal)}`,120,y);y+=5;doc.text("Yang menerima uang",120,y);
   if(d.jumlah>5000000){doc.setFontSize(8);doc.setDrawColor(150);doc.rect(120,y+4,24,16);doc.text("Materai",132,y+11,{align:"center"});doc.text("Rp10.000",132,y+15,{align:"center"});doc.setDrawColor(0);doc.setFontSize(10.5)}
   y+=26;doc.setFont("helvetica","bold");doc.text(d.penerima||"(Nama jelas)",120,y);doc.setFont("helvetica","normal");y+=5;doc.text("Nomor Telp. "+(d.kontak||"............"),120,y);
   doc.setFontSize(7.5);doc.setTextColor(120);doc.text(d.dana==="di"?"Format kuitansi mengikuti Pedoman Administrasi Penerima Dana Indonesiana 2025. Sah setelah ditandatangani ketiga pihak.":"Pengeluaran kas PELASTY di luar Dana Indonesiana. Sah setelah ditandatangani.",W/2,287,{align:"center"});
   return doc.output("blob")}
-async function pdfSuratPesanan(d){const J=await loadJsPDF();const doc=new J({unit:"mm",format:"a4"});const W=210,L=20,R=190;let y=20;
-  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(CFG.org.toUpperCase(),W/2,y,{align:"center"});y+=5;doc.setFont("helvetica","normal");doc.setFontSize(9.5);
-  doc.text("Program Pemanfaatan Hasil Kelola Dana Abadi Kebudayaan (Dana Indonesiana) "+((d.tanggal||"2026").slice(0,4)),W/2,y,{align:"center"});y+=3;doc.setLineWidth(.6);doc.line(L,y,R,y);y+=9;
+async function pdfSuratPesanan(d){const J=await loadJsPDF();const doc=new J({unit:"mm",format:"a4"});const W=210,L=20,R=190;pdfDraft(doc,d,W);let y=pdfKop(doc,W,L,R)-3;
+  doc.setFontSize(9.5);doc.text("Program Pemanfaatan Hasil Kelola Dana Abadi Kebudayaan (Dana Indonesiana) "+((d.tanggal||"2026").slice(0,4)),W/2,y,{align:"center"});y+=9;
   doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("SURAT PEMESANAN",W/2,y,{align:"center"});y+=5;doc.setFont("helvetica","normal");doc.setFontSize(10.5);
-  const m=d.tanggal?+d.tanggal.slice(5,7)-1:new Date().getMonth();doc.text(`Nomor: ${d.no||"..."}/SP/PELASTY/${ROM[m]}/${(d.tanggal||"2026").slice(0,4)}`,W/2,y,{align:"center"});y+=10;
+  doc.text(`Nomor: ${d.sp||"(terbit setelah disetujui)"}`,W/2,y,{align:"center"});y+=10;
   doc.text(`${CFG.kota}, ${tglPanjang(d.tanggal)}`,R,y,{align:"right"});y+=8;
   ["Kepada Yth.",d.penerima||"(nama penyedia)",d.kontak?"Kontak: "+d.kontak:"","di tempat"].filter(Boolean).forEach(x=>{doc.text(x,L,y);y+=5});y+=4;
   const intro=doc.splitTextToSize(`Dengan hormat, sehubungan dengan pelaksanaan kegiatan ${d.kegiatan||"program"} yang didanai Dana Indonesiana, kami memesan barang/jasa dengan rincian sebagai berikut:`,170);doc.text(intro,L,y);y+=intro.length*5.2+3;
   const rows=rincianOf(d);y=pdfTable(doc,L,y,[{t:"No",w:9},{t:"Uraian",w:52},{t:"Spesifikasi",w:39},{t:"Vol",w:14,r:1},{t:"Harga (Rp)",w:28,r:1},{t:"Jumlah (Rp)",w:28,r:1}],[...rows.map((x,i)=>[i+1,x.nama,x.spek,[x.qty,x.sat].filter(v=>v!=="").join(" "),x.harga!=null&&x.harga!==""?nf(x.harga):"",x.jumlah!=null?nf(x.jumlah):""]),["","TOTAL","","","",nf(d.jumlah)]])+5;
   const tb=doc.splitTextToSize("Terbilang: "+terbilang(d.jumlah),170);doc.text(tb,L,y);y+=tb.length*5.2+4;
   const ket=["Barang/jasa diserahkan sesuai uraian dan spesifikasi di atas pada tanggal "+tglPanjang(d.tanggal)+" atau sesuai kesepakatan.","Pembayaran dilakukan setelah barang/jasa diterima, dengan kuitansi yang mencantumkan nama dan nomor kontak penyedia.",d.metode==="mandiri"?"Pembayaran melalui transfer ke rekening penyedia.":"Pembayaran secara tunai disertai kuitansi."];
-  doc.text("Ketentuan:",L,y);y+=5;ket.forEach((x,i)=>{const w=doc.splitTextToSize(`${i+1}. ${x}`,165);doc.text(w,L+3,y);y+=w.length*5.2});y+=10;if(y>230){doc.addPage();y=25}
-  doc.text("Menyetujui,",L,y);doc.text("Pemesan,",120,y);y+=5;doc.text("Penyedia",L,y);doc.text("Ketua",120,y);y+=24;doc.setFont("helvetica","bold");doc.text(d.penerima||"(nama penyedia)",L,y);doc.text(CFG.ketua,120,y);
+  doc.text("Ketentuan:",L,y);y+=5;ket.forEach((x,i)=>{const w=doc.splitTextToSize(`${i+1}. ${x}`,165);doc.text(w,L+3,y);y+=w.length*5.2});y+=10;if(y>225){doc.addPage();y=25}
+  doc.text("Menyetujui,",L,y);doc.text("Pemesan,",120,y);y+=5;doc.text("Penyedia",L,y);doc.text("Ketua",120,y);pdfSig(doc,"ketua",d,120,y+1.5);y+=24;doc.setFont("helvetica","bold");doc.text(d.penerima||"(nama penyedia)",L,y);doc.text(CFG.ketua,120,y);
   doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(120);doc.text("Pedoman Dana Indonesiana mensyaratkan kontrak kerja/surat pemesanan dari Ketua untuk pembelian barang/jasa dan pemeliharaan. Format surat ini disusun aplikasi PELASTY.",W/2,287,{align:"center",maxWidth:170});
   return doc.output("blob")}
 async function saveBlob(name,blob){const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
 const safeName=s=>String(s||"").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_").slice(0,40);
 function kasDocData(k,urut){const non=progOfKas(k)==="non"||!(k.bebanDI>0);const r=k.rabRow&&RABBY[k.rabRow];
-  return {no:k.noBukti||"KAS-"+String(urut).padStart(3,"0"),tanggal:k.tanggal,jumlah:k.keluar,penerima:k.rek||"",kontak:k.kontak||"",uraian:k.deskripsi,kegiatan:r?r.sub.replace(/^[\d.]+\s/,""):"",item:k.deskripsi,dana:non?"pelasty":"di",honor:/honor|insentif|pelatih/i.test(k.deskripsi)}}
-function trxDocData(t){const r=RABBY[t.rabRow]||{};const non=t.program==="non";return {no:t.noBukti||(non?nextNoBuktiPL():nextNoBukti()),tanggal:t.tanggal,jumlah:t.nominal,penerima:t.penyedia,kontak:t.kontak,uraian:t.uraian,kegiatan:(r.sub||"").replace(/^[\d.]+\s/,"")+(r.ss?" › "+r.ss:""),item:r.u,spek:r.sp,honor:r.u?isHonor(r):/honor|insentif|pelatih/i.test(t.uraian||""),dana:non?"pelasty":"di",metode:t.metode,ai:t.ai}}
+  const n=numOf(k)||{};return {no:n.bukti||"",kw:n.kw||"",sp:n.sp||"",st:k.st,tanggal:k.tanggal,jumlah:k.keluar,penerima:k.rek||"",kontak:k.kontak||"",uraian:k.deskripsi,kegiatan:r?r.sub.replace(/^[\d.]+\s/,""):"",item:k.deskripsi,dana:non?"pelasty":"di",honor:/honor|insentif|pelatih/i.test(k.deskripsi)}}
+function trxDocData(t){const r=RABBY[t.rabRow]||{};const non=t.program==="non";const n=numOf(t)||{};return {no:n.bukti||"",kw:n.kw||"",sp:n.sp||"",st:t.st,tanggal:t.tanggal,jumlah:t.nominal,penerima:t.penyedia,kontak:t.kontak,uraian:t.uraian,kegiatan:(r.sub||"").replace(/^[\d.]+\s/,"")+(r.ss?" › "+r.ss:""),item:r.u,spek:r.sp,honor:r.u?isHonor(r):/honor|insentif|pelatih/i.test(t.uraian||""),dana:non?"pelasty":"di",metode:t.metode,ai:t.ai}}
 function formTrx(){return {...(ED||{}),program:$("#tProg").value==="non"?"non":undefined,rabRow:curItem()?curItem().row:null,tanggal:$("#tTgl").value,nominal:Math.round(+$("#tNom").value||0),penyedia:$("#tPen").value.trim(),kontak:$("#tKon").value.trim(),uraian:$("#tUr").value.trim(),metode:$("#tMet").value,noBukti:$("#tNo").value.trim()}}
-function kasView(k){if(k.trxId){const x=S.trxAll.find(y=>y.id===k.trxId);if(x)return x}return {tanggal:k.tanggal,uraian:k.deskripsi,penyedia:k.rek,kontak:k.kontak,nominal:k.keluar,metode:k.akun,files:k.files||{},program:progOfKas(k)==="non"?"non":undefined,noBukti:k.noBukti,ai:k.ai,rabRow:k.program==="non"?null:k.rabRow,ket:k.ket}}
+function kasView(k){if(k.trxId){const x=S.trxAll.find(y=>y.id===k.trxId);if(x)return x}return {kid:k.id,st:k.st,tanggal:k.tanggal,uraian:k.deskripsi,penyedia:k.rek,kontak:k.kontak,nominal:k.keluar,metode:k.akun,files:k.files||{},program:progOfKas(k)==="non"?"non":undefined,noBukti:k.noBukti,ai:k.ai,rabRow:k.program==="non"?null:k.rabRow,ket:k.ket}}
 const vbtn=(l,fn)=>h("button",{class:"btn sm",type:"button",onclick:e=>{e.stopPropagation();fn()}},l);
 function viewLinks(v,opt){const r=RABBY[v.rabRow];const miss=docMissing(v);const out=[];
   if(!miss.length){const d=trxDocData(v);out.push(vbtn("Lihat kuitansi",()=>openDoc("kuitansi",d)));if(v.program!=="non"&&needsSP(r))out.push(vbtn("Lihat surat pemesanan",()=>openDoc("pesanan",d)))}
@@ -772,27 +814,40 @@ async function openFiles(label,arr){await signUrls(arr.map(f=>f.id));DOC=null;$(
   $("#docView").replaceChildren(...arr.map(f=>/^image\//.test(f.type||"")?h("figure",{style:"margin:0 0 14px"},h("img",{src:blobUrl(f.id),alt:f.name||label,style:"max-width:100%;border-radius:6px;background:#fff;display:block"}),h("figcaption",{class:"note",text:f.name||""})):h("p",null,h("a",{href:blobUrl(f.id),target:"_blank",rel:"noopener",text:"Buka "+(f.name||"berkas PDF")}))));$("#dlgDoc").showModal()}
 function renderDocs(){const box=$("#tDocs");if(!box)return;const t=formTrx();if($("#tProg").value===""){box.replaceChildren();return}box.replaceChildren(h("div",{class:"alert "+(docMissing(t).length?"warn":"ok")},h("b",null,"Kuitansi & surat pemesanan otomatis. "),docMissing(t).length?`Lengkapi dulu: ${docMissing(t).join(", ")}.`:"Data lengkap, dokumen siap dibuka. ",docMissing(t).length?null:docLinks(t)))}
 ["#tPen","#tKon","#tTgl","#tUr","#tNo","#tNom","#tMet"].forEach(s=>$(s).addEventListener("input",renderDocs));$("#tItem").addEventListener("change",renderDocs);
+const IDN=()=>window.__IDN||{kop:{},ttd:{},jab:{}};
+function ttdOf(jab){const I=IDN();const m=I.jab&&I.jab[jab];return m&&I.ttd[m.email]&&I.ttd[m.email].img?I.ttd[m.email]:null}
+const approved=d=>d.st==="disetujui";
+function kopHtml(){const k=IDN().kop||{};return h("div",{class:"kop"},k.logo&&k.logo.img?h("img",{src:k.logo.img,alt:"Logo PELASTY"}):h("div"),
+  h("div",null,h("div",{class:"kn",text:CFG.org.toUpperCase()}),k.alamat?h("div",{class:"ka",text:k.alamat}):h("div",{class:"ka",style:"color:#b00",text:"(alamat belum diisi — menu Identitas & TTD)"}),k.kontak?h("div",{class:"ka",text:k.kontak}):null),h("div"))}
+function sigBox(jab){const t=approved(DOCST)?ttdOf(jab):null;return t?h("img",{class:"ttd",src:t.img,alt:"Tanda tangan "+jab}):h("div",{class:"sp"})}
+let DOCST={};
+function draftNote(d){return approved(d)?null:h("div",{class:"draft",text:"DRAF — belum disetujui bendahara. Nomor dan tanda tangan terbit otomatis setelah disetujui."})}
+function pdfKop(doc,W,L,R){const k=IDN().kop||{};let y=12;if(k.logo&&k.logo.img){const hh=22,ww=Math.min(30,hh*k.logo.w/k.logo.h);try{doc.addImage(k.logo.img,"PNG",L,y,ww,hh)}catch(e){}}
+  const cx=W/2+8;doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(CFG.org.toUpperCase(),cx,y+7,{align:"center"});doc.setFont("helvetica","normal");doc.setFontSize(9);
+  const al=doc.splitTextToSize(k.alamat||"",140);doc.text(al,cx,y+12.5,{align:"center"});if(k.kontak)doc.text(k.kontak,cx,y+12.5+al.length*4,{align:"center"});
+  y+=25;doc.setLineWidth(.9);doc.line(L,y,R,y);doc.setLineWidth(.3);doc.line(L,y+1.2,R,y+1.2);doc.setFontSize(10.5);return y+8}
+function pdfSig(doc,jab,d,x,y){const t=approved(d)?ttdOf(jab):null;if(!t)return;const hh=Math.min(20,40*t.h/t.w),ww=hh*t.w/t.h;try{doc.addImage(t.img,"PNG",x,y,ww,hh)}catch(e){}}
+function pdfDraft(doc,d,W){if(approved(d))return;doc.setFontSize(8.5);doc.setTextColor(180,0,0);doc.text("DRAF — belum disetujui bendahara. Nomor dan tanda tangan terbit setelah disetujui.",W/2,8,{align:"center"});doc.setTextColor(0);doc.setFontSize(10.5)}
 function htmlKuitansi(d){const kep=`${d.honor?"Honor ":""}${d.uraian}${d.kegiatan?` — kegiatan ${d.kegiatan}`:""}, bulan ${d.tanggal?BLN[+d.tanggal.slice(5,7)-1]:"......"} tahun ${(d.tanggal||"").slice(0,4)}, dengan rincian sebagai berikut:`;
-  return h("div",{class:"docp"},h("h4",{text:d.dana==="di"?`KUITANSI PELAKSANAAN PROGRAM PEMANFAATAN HASIL KELOLA DANA ABADI KEBUDAYAAN TAHUN ${(d.tanggal||"2026").slice(0,4)}`:"KUITANSI PEMBAYARAN"}),h("h4",{text:CFG.org.toUpperCase()}),
-    h("div",{class:"r",text:"No. Bukti : "+(d.no||"......")}),h("hr"),
+  DOCST=d;return h("div",{class:"docp"},draftNote(d),kopHtml(),h("h4",{text:d.dana==="di"?`KUITANSI PELAKSANAAN PROGRAM PEMANFAATAN HASIL KELOLA DANA ABADI KEBUDAYAAN TAHUN ${(d.tanggal||"2026").slice(0,4)}`:"KUITANSI PEMBAYARAN"}),h("div",{class:"r",text:"No. Kuitansi : "+(d.kw||"(terbit setelah disetujui)")}),h("div",{class:"r",text:"No. Bukti : "+(d.no||"—")}),h("hr"),
     h("div",{class:"kv"},...[["SUDAH TERIMA DARI","Bendahara "+CFG.org],["JUMLAH UANG","Rp "+nf(d.jumlah)],["TERBILANG",terbilang(d.jumlah)],["UNTUK KEPERLUAN",kep]].flatMap(([a,b])=>[h("b",{text:a}),h("b",{text:":"}),h("span",{text:b})])),
     h("table",null,h("tr",null,...["No","Rincian","Qty","Harga (Rp)","Jumlah (Rp)"].map(x=>h("th",{text:x}))),...rincianOf(d).map((x,i)=>h("tr",null,h("td",{text:i+1}),h("td",{text:x.nama}),h("td",{class:"n",text:x.qty??""}),h("td",{class:"n",text:x.harga!=null&&x.harga!==""?nf(x.harga):""}),h("td",{class:"n",text:x.jumlah!=null?nf(x.jumlah):""})))),
-    h("div",{class:"sig"},h("div",null,"Setuju dibayar",h("br"),"Ketua",h("div",{class:"sp"}),h("b",{text:CFG.ketua})),h("div",null,"Lunas dibayar tgl. "+tglPanjang(d.tanggal),h("br"),"Bendahara",h("div",{class:"sp"}),h("b",{text:CFG.bendahara})),
+    h("div",{class:"sig"},h("div",null,"Setuju dibayar",h("br"),"Ketua",sigBox("ketua"),h("b",{text:CFG.ketua})),h("div",null,"Lunas dibayar tgl. "+tglPanjang(d.tanggal),h("br"),"Bendahara",sigBox("bendahara"),h("b",{text:CFG.bendahara})),
       h("div"),h("div",null,`${CFG.kota}, ${tglPanjang(d.tanggal)}`,h("br"),"Yang menerima uang",d.jumlah>5000000?h("div",{class:"mat",text:"Materai Rp10.000"}):h("div",{class:"sp"}),h("b",{text:d.penerima||"(Nama jelas)"}),h("br"),"Nomor Telp. "+(d.kontak||"............"))),
     h("div",{class:"ft",text:d.dana==="di"?"Format kuitansi mengikuti Pedoman Administrasi Penerima Dana Indonesiana 2025.":"Pengeluaran kas PELASTY di luar Dana Indonesiana."}))}
 function htmlSP(d){const m=d.tanggal?+d.tanggal.slice(5,7)-1:new Date().getMonth();const rows=rincianOf(d);
-  return h("div",{class:"docp"},h("h4",{style:"font-size:16px",text:CFG.org.toUpperCase()}),h("div",{class:"c",style:"font-size:11.5px",text:"Program Pemanfaatan Hasil Kelola Dana Abadi Kebudayaan (Dana Indonesiana) "+((d.tanggal||"2026").slice(0,4))}),h("hr"),
-    h("h4",{text:"SURAT PEMESANAN"}),h("div",{class:"c",text:`Nomor: ${d.no||"..."}/SP/PELASTY/${ROM[m]}/${(d.tanggal||"2026").slice(0,4)}`}),h("div",{class:"r",style:"margin-top:10px",text:`${CFG.kota}, ${tglPanjang(d.tanggal)}`}),
+  DOCST=d;return h("div",{class:"docp"},draftNote(d),kopHtml(),h("div",{class:"c",style:"font-size:11.5px",text:"Program Pemanfaatan Hasil Kelola Dana Abadi Kebudayaan (Dana Indonesiana) "+((d.tanggal||"2026").slice(0,4))}),h("hr"),
+    h("h4",{text:"SURAT PEMESANAN"}),h("div",{class:"c",text:`Nomor: ${d.sp||"(terbit setelah disetujui)"}`}),h("div",{class:"r",style:"margin-top:10px",text:`${CFG.kota}, ${tglPanjang(d.tanggal)}`}),
     h("p",null,"Kepada Yth.",h("br"),h("b",{text:d.penerima||"(nama penyedia)"}),d.kontak?[h("br"),"Kontak: "+d.kontak]:null,h("br"),"di tempat"),
     h("p",{text:`Dengan hormat, sehubungan dengan pelaksanaan kegiatan ${d.kegiatan||"program"} yang didanai Dana Indonesiana, kami memesan barang/jasa dengan rincian sebagai berikut:`}),
     h("table",null,h("tr",null,...["No","Uraian","Spesifikasi","Vol","Harga (Rp)","Jumlah (Rp)"].map(x=>h("th",{text:x}))),...rows.map((x,i)=>h("tr",null,h("td",{text:i+1}),h("td",{text:x.nama}),h("td",{text:x.spek||""}),h("td",{class:"n",text:[x.qty,x.sat].filter(v=>v!=="").join(" ")}),h("td",{class:"n",text:x.harga!=null&&x.harga!==""?nf(x.harga):""}),h("td",{class:"n",text:x.jumlah!=null?nf(x.jumlah):""}))),h("tr",null,h("td"),h("td",{colspan:4},h("b",null,"TOTAL")),h("td",{class:"n"},h("b",{text:nf(d.jumlah)})))),
     h("p",{text:"Terbilang: "+terbilang(d.jumlah)}),
     h("div",null,"Ketentuan:",h("ol",{style:"margin:4px 0 0 18px;padding:0"},h("li",{text:"Barang/jasa diserahkan sesuai uraian dan spesifikasi di atas pada tanggal "+tglPanjang(d.tanggal)+" atau sesuai kesepakatan."}),h("li",{text:"Pembayaran dilakukan setelah barang/jasa diterima, dengan kuitansi yang mencantumkan nama dan nomor kontak penyedia."}),h("li",{text:d.metode==="mandiri"?"Pembayaran melalui transfer ke rekening penyedia.":"Pembayaran secara tunai disertai kuitansi."}))),
-    h("div",{class:"sig"},h("div",null,"Menyetujui,",h("br"),"Penyedia",h("div",{class:"sp"}),h("b",{text:d.penerima||"(nama penyedia)"})),h("div",null,"Pemesan,",h("br"),"Ketua",h("div",{class:"sp"}),h("b",{text:CFG.ketua}))),
+    h("div",{class:"sig"},h("div",null,"Menyetujui,",h("br"),"Penyedia",h("div",{class:"sp"}),h("b",{text:d.penerima||"(nama penyedia)"})),h("div",null,"Pemesan,",h("br"),"Ketua",sigBox("ketua"),h("b",{text:CFG.ketua}))),
     h("div",{class:"ft",text:"Pedoman Dana Indonesiana mensyaratkan kontrak kerja/surat pemesanan dari Ketua untuk pembelian barang/jasa dan pemeliharaan. Format surat disusun aplikasi PELASTY."}))}
 let DOC=null;
-function openDoc(kind,d){DOC={kind,d};$("#docPdf").hidden=false;$("#docTitle").textContent=kind==="kuitansi"?`Kuitansi No. ${d.no}`:`Surat pemesanan No. ${d.no}`;$("#docView").replaceChildren(kind==="kuitansi"?htmlKuitansi(d):htmlSP(d));$("#dlgDoc").showModal()}
-$("#docPdf").addEventListener("click",async()=>{if(!DOC)return;const b=$("#docPdf");b.disabled=true;try{const blob=DOC.kind==="kuitansi"?await pdfKuitansi(DOC.d):await pdfSuratPesanan(DOC.d);await saveBlob(`${DOC.kind==="kuitansi"?"Kuitansi":"Surat_Pemesanan"}_${DOC.d.no}_${safeName(DOC.d.penerima||DOC.d.uraian)}.pdf`,blob)}catch(e){toast("Gagal membuat PDF: "+(e.message||e.code||"coba lagi"))}finally{b.disabled=false}});
+function openDoc(kind,d){DOC={kind,d};$("#docPdf").hidden=false;$("#docTitle").textContent=kind==="kuitansi"?`Kuitansi ${d.kw||"(draf)"}`:`Surat pemesanan ${d.sp||"(draf)"}`;$("#docView").replaceChildren(kind==="kuitansi"?htmlKuitansi(d):htmlSP(d));$("#dlgDoc").showModal()}
+$("#docPdf").addEventListener("click",async()=>{if(!DOC)return;const b=$("#docPdf");b.disabled=true;try{const blob=DOC.kind==="kuitansi"?await pdfKuitansi(DOC.d):await pdfSuratPesanan(DOC.d);await saveBlob(`${DOC.kind==="kuitansi"?"Kuitansi":"Surat_Pemesanan"}_${DOC.d.no||"DRAF"}_${safeName(DOC.d.penerima||DOC.d.uraian)}.pdf`,blob)}catch(e){toast("Gagal membuat PDF: "+(e.message||e.code||"coba lagi"))}finally{b.disabled=false}});
 function loadExcelJS(){return new Promise((res,rej)=>{if(window.ExcelJS)return res(window.ExcelJS);const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";s.onload=()=>res(window.ExcelJS);s.onerror=rej;document.head.append(s)})}
 $("#btnExport").addEventListener("click",async()=>{
   const dl=await claude.use("downloads");if(!dl){toast("Unduhan tidak tersedia di tampilan ini.");return}
@@ -812,7 +867,7 @@ $("#btnExport").addEventListener("click",async()=>{
       if(r.ind!==li){s1.addRow([r.ind,r.ind===1?"Pengelolaan Organisasi":"Program Publik"]).font={bold:true};li=r.ind}
       if(r.sub!==ls){const m=r.sub.match(/^([\d.]+)\s(.*)$/);s1.addRow([m?+m[1]:"",m?m[2]:r.sub]).font={bold:true};ls=r.sub;lss=null}
       if(r.ss&&r.ss!==lss){s1.addRow(["",r.ss]).font={italic:true,bold:true};lss=r.ss}
-      const a=by[r.row];const nb=a.tx.map(t=>t.noBukti).filter(Boolean).join(", ");
+      const a=by[r.row];const nb=a.tx.map(t=>noOf(t)).filter(Boolean).join(", ");
       const ket=[...a.tx.filter(t=>t.pelasty).map(t=>`Kelebihan ${nf(t.pelasty)} ditanggung kas PELASTY`),...a.tx.filter(t=>t.ai&&t.ai.relevansi!=="sesuai").map(t=>`AI: ${t.ai.relevansi.replace("_"," ")}`)].join("; ");
       const row=s1.addRow(["",r.u,r.kat,r.sp,r.e,r.fs,r.q,r.qs,r.h,null,null,r.dd,r.pagu,a.di||0,null,nb,ket]);const n=row.number;itemRows.push(n);
       row.getCell(10).value={formula:`I${n}*G${n}*E${n}`,result:r.j};row.getCell(15).value={formula:`M${n}-N${n}`,result:r.pagu-a.di};
@@ -834,7 +889,7 @@ $("#btnExport").addEventListener("click",async()=>{
     push([++no,dt(CFG.tglSaldoAwal),"","","","Sisa dana RAB tahap 1",CFG.saldoAwal,null],true);
     push([++no,dt(CFG.tglPencairan),"","","","Pencairan dana tahap 2 setelah dikurangi pajak LPDP 2%",CFG.pencairan,null]);
     // rincikan per transaksi: bila satu item punya >1 transaksi, nilai = porsi DI transaksi itu
-    trxSorted().forEach(t=>{if(!t.di)return;const r=RABBY[t.rabRow];const one=by[t.rabRow].tx.filter(x=>x.di).length===1;const row=push([++no,dt(t.tanggal),r.ind===1?"Pengelolaan Organisasi":"Program Publik",t.noBukti||"",t.penyedia||"",t.uraian,null,one?null:t.di,null,""]);if(one)row.getCell(8).value={formula:`'Laporan realisasi'!N${rowOf[t.rabRow]}`,result:t.di}});
+    trxSorted().forEach(t=>{if(!t.di)return;const r=RABBY[t.rabRow];const one=by[t.rabRow].tx.filter(x=>x.di).length===1;const row=push([++no,dt(t.tanggal),r.ind===1?"Pengelolaan Organisasi":"Program Publik",noOf(t),t.penyedia||"",t.uraian,null,one?null:t.di,null,""]);if(one)row.getCell(8).value={formula:`'Laporan realisasi'!N${rowOf[t.rabRow]}`,result:t.di}});
     const last=s2.lastRow.number;const sr=s2.addRow(["","","","","","Jumlah"]);sr.getCell(7).value={formula:`SUM(G${first}:G${last})`};sr.getCell(8).value={formula:`SUM(H${first}:H${last})`};sr.getCell(9).value={formula:`G${sr.number}-H${sr.number}`};sr.font={bold:true};[7,8,9].forEach(c=>sr.getCell(c).numFmt=money);
     s2.addRow([]);hdr(s2.addRow(["","Sisa dana Rab Tahap 1","Rab Tahap 2","jumlah pengeluaran","potongan pajak oleh lpdp","nilai pelaporan aplikasi","sisa dana"]));
     const rk=s2.addRow(["",CFG.saldoAwal,CFG.rabTahap2,null,CFG.pajakLPDP,null,null]);const k=rk.number;rk.getCell(4).value={formula:`H${sr.number}`};rk.getCell(6).value={formula:`D${k}+E${k}`};rk.getCell(7).value={formula:`C${k}-F${k}`};[2,3,4,5,6,7].forEach(c=>rk.getCell(c).numFmt=money);
@@ -920,7 +975,11 @@ const user={id:async()=>email,me:async()=>({id:email,name:me.name||email}),can:a
   profiles:async ids=>{const {data}=await SB.from("members").select("email,name");const m={};(data||[]).forEach(x=>m[x.email]=x);return Object.fromEntries(ids.map(i=>[i,{id:i,name:(m[i]&&m[i].name)||(i.startsWith("u_")?"Bayu Kusuma":i)}]))}};
 const assets=canWrite?{upload:async f=>{const safe=(f.name||"berkas").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-80);const path=`${new Date().toISOString().slice(0,7)}/${rid()}-${safe}`;const {error}=await SB.storage.from("lampiran").upload(path,f,{contentType:f.type||undefined});if(error)throw error;return {id:path,contentType:f.type}}}:null;
 window.__refresh=()=>Promise.all(["trx","kas","log"].map(refresh));
-window.claude={use:async n=>({db,user,assets}[n]||null)};
+const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement("a");a.href=u;a.download=filename||"unduhan";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return true}};
+window.__IDN={kop:{},ttd:{},jab:{}};
+window.__loadIdn=async()=>{const [a,b]=await Promise.all([SB.from("identitas").select("id,data"),SB.from("members").select("email,name,jabatan")]);const I={kop:{},ttd:{},jab:{}};(a.data||[]).forEach(r=>{if(r.id==="kop")I.kop=r.data||{};else if(r.id.startsWith("ttd:"))I.ttd[r.id.slice(4)]=r.data});(b.data||[]).forEach(m=>{if(m.jabatan)I.jab[m.jabatan]=m});window.__IDN=I;return I};
+try{await window.__loadIdn()}catch(e){}
+window.claude={use:async n=>({db,user,assets,downloads}[n]||null)};
 const s=document.createElement("script");s.textContent=document.getElementById("appsrc").textContent;document.body.append(s);
 document.getElementById("gate").remove();
 })();
