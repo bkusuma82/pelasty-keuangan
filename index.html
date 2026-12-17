@@ -615,14 +615,17 @@ function renderSlots(){
   const r=curItem();const slots=r?reqSlots(r,+$("#tNom").value||0,$("#tMet").value):nonSlots($("#tMet").value);
   $("#tReqNote").textContent=r?`Sesuai Pedoman Administrasi Dana Indonesiana 2025 untuk kategori ${r.kat}. Wajib ditandai ●. Kuitansi dan surat pemesanan dibuat otomatis, tidak perlu diunggah. Gambar (JPG/PNG) bisa dibaca AI.`:"Lampiran untuk arsip kas PELASTY (tidak wajib). Kuitansi dibuat otomatis.";
   const known=new Set(slots.map(s=>s.k));Object.keys(ED.files).forEach(k=>{if(!known.has(k)&&ED.files[k].length)slots.push({k,l:"Lampiran lain ("+k+")",req:false})});
-  $("#tSlots").replaceChildren(...slots.map(s=>{const arr=ED.files[s.k]||[];const inp=h("input",{type:"file",id:"file-"+s.k,accept:"image/jpeg,image/png,image/webp,application/pdf",multiple:true,"aria-label":s.l});
+  $("#tSlots").replaceChildren(...slots.map(s=>{const arr=ED.files[s.k]||[];const full=arr.length>=MAXF;const inp=h("input",{type:"file",id:"file-"+s.k,accept:"image/jpeg,image/png,image/webp,application/pdf",multiple:true,disabled:full?true:null,"aria-label":s.l+" (bisa pilih banyak, maks. "+MAXF+")"});
     inp.addEventListener("change",()=>uploadFiles(s.k,inp.files));
-    return h("div",{class:"slot"},h("div",{class:"slot-h"},h("span",null,(s.req?"● ":"○ ")+s.l,s.hint?h("em",{text:" — "+s.hint}):null),h("span",{class:"chip "+(arr.length?(arr.every(x=>x.gen)?"mute":"ok"):s.req?"warn":"mute"),text:arr.length?(arr.every(x=>x.gen)?"draf otomatis · perlu ttd":arr.length+" file"):s.req?"wajib":"opsional"})),
+    const cam=h("input",{type:"file",accept:"image/*",capture:"environment",style:"display:none",disabled:full?true:null});cam.addEventListener("change",()=>uploadFiles(s.k,cam.files));
+    return h("div",{class:"slot"},h("div",{class:"slot-h"},h("span",null,(s.req?"● ":"○ ")+s.l,s.hint?h("em",{text:" — "+s.hint}):null),h("span",{class:"chip "+(arr.length?(arr.every(x=>x.gen)?"mute":"ok"):s.req?"warn":"mute"),text:arr.length?(arr.every(x=>x.gen)?"draf otomatis · perlu ttd":arr.length+"/"+MAXF+" file"):s.req?"wajib":"opsional"})),
       h("div",{class:"files"},arr.map((f,i)=>h("span",{class:"file"},/^image\//.test(f.type||"")?h("img",{src:blobUrl(f.id),alt:""}):null,h("a",{href:blobUrl(f.id),target:"_blank",rel:"noopener",text:(f.name||"file").slice(0,28)}),h("button",{type:"button","aria-label":"Lepas file",onclick:()=>{ED.files[s.k].splice(i,1);renderSlots()}},"×")))),
-      S.assets?inp:h("span",{class:"note",text:"Unggah lampiran hanya untuk penginput terdaftar."}))}));
+      S.assets?h("div",{style:"display:flex;gap:8px;flex-wrap:wrap;align-items:center"},inp,cam,h("button",{class:"btn sm",type:"button",disabled:full?true:null,onclick:()=>cam.click()},"📷 Ambil foto"),h("span",{class:"note",text:full?"Sudah "+MAXF+" file (maksimal).":"Bisa pilih banyak sekaligus, maks. "+MAXF+" file per jenis."})):h("span",{class:"note",text:"Unggah lampiran hanya untuk penginput terdaftar."}))}));
 }
+const MAXF=8;
 async function uploadFiles(key,files){
-  if(!S.assets)return;for(const f of files){if(f.size>32*1024*1024){toast(`${f.name} lebih dari 32 MB`);continue}
+  if(!S.assets)return;const room=MAXF-(ED.files[key]||[]).length;files=Array.from(files);if(room<=0){toast("Maksimal "+MAXF+" file per jenis lampiran.");return}if(files.length>room){toast(`Maksimal ${MAXF} file: hanya ${room} file pertama yang diunggah.`);files=files.slice(0,room)}
+  for(const f of files){if(f.size>32*1024*1024){toast(`${f.name} lebih dari 32 MB`);continue}
     try{toast("Mengunggah "+f.name+"…");const a=await S.assets.upload(f);(ED.files[key]=ED.files[key]||[]).push({id:a.id,name:f.name,type:f.type||a.contentType});BLOBS[a.id]=f}catch(e){toast("Gagal unggah: "+(e.message||e.code||"coba lagi"))}}
   renderSlots();toast("Bukti tersimpan sebagai lampiran (belum disimpan ke transaksi sampai Anda klik Simpan).");
 }
@@ -743,10 +746,10 @@ async function openKasbonNew(conv){if(window.__ROLE!=="admin")return;if(!S.db||!
     [h("button",{class:"btn",type:"button",onclick:()=>d.close()},"Batal"),save]);
   save.addEventListener("click",async()=>{const n=conv?conv.keluar:Math.round(+nom.value||0);if(!(n>0)){toast("Isi nominal kasbon.");nom.focus();return}if(!tgl.value||!ten.value){toast("Isi tanggal dan batas pelaporan.");return}
     const m=data.find(x=>x.email===sel.value);const nama=(m&&m.name)||sel.value;const now=new Date().toISOString();save.disabled=true;
-    try{if(conv){await S.db.doc("kas/"+conv.id).set({...conv,rek:nama,ket:ket.value.trim(),kasbon:{email:sel.value,nama,nominal:n,tenggat:ten.value},kembali:[],updBy:S.me,updAt:now});await addLog("ubah",`Kas dijadikan kasbon kepada ${nama} · ${rp(n)}`,conv.id);d.close();toast("Kasbon tercatat. Penerima akan melihat peringatan di halaman Ringkasan.");return}
+    try{if(conv){await S.db.doc("kas/"+conv.id).set({...conv,rek:nama,ket:ket.value.trim(),kasbon:{email:sel.value,nama,nominal:n,tenggat:ten.value},kembali:[],updBy:S.me,updAt:now});await addLog("ubah",`Kas dijadikan kasbon kepada ${nama} · ${rp(n)}`,conv.id);window.__notify&&window.__notify("kasbon","kas",conv.id);d.close();toast("Kasbon tercatat. Penerima akan melihat peringatan di halaman Ringkasan dan dikirimi notifikasi bila sudah mengaktifkannya.");return}
       const id=S.db.collection("kas").doc().id;
       await S.db.doc("kas/"+id).set({tanggal:tgl.value,deskripsi:"Kasbon kepada "+nama,masuk:0,keluar:n,akun:akun.value,sumber:null,rek:nama,kontak:"",ket:ket.value.trim(),bebanDI:0,bebanPelasty:0,program:null,rabRow:null,trxId:null,kasbon:{email:sel.value,nama,nominal:n,tenggat:ten.value},kembali:[],by:S.me,at:now,updBy:S.me,updAt:now});
-      await addLog("tambah",`Kasbon kepada ${nama} · ${rp(n)}`,id);d.close();toast("Kasbon tercatat. Penerima akan melihat peringatan di halaman Ringkasan.")}
+      await addLog("tambah",`Kasbon kepada ${nama} · ${rp(n)}`,id);window.__notify&&window.__notify("kasbon","kas",id);d.close();toast("Kasbon tercatat. Penerima akan melihat peringatan di halaman Ringkasan dan dikirimi notifikasi bila sudah mengaktifkannya.")}
     catch(err){toast("Gagal menyimpan: "+(err.message||err.code||"coba lagi"));save.disabled=false}});
   nom.focus()}
 function openKasbonReturn(k){const i=k.kbInfo;if(i.sisaLapor<=0){toast("Tidak ada sisa yang belum dilaporkan.");return}
