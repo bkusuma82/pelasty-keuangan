@@ -1,6 +1,6 @@
 /* Service worker PELASTY: hanya menyimpan cangkang aplikasi.
    Data keuangan (Supabase) dan login (Google) TIDAK pernah di-cache. */
-const V = "pelasty-v1";
+const V = "pelasty-v2";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -31,4 +31,22 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(() => caches.match(r).then((m) => m || (r.mode === "navigate" ? caches.match("index.html") : undefined)))
   );
+});
+
+// Notifikasi (Web Push). Isi hanya judul/ringkasan; data keuangan tidak disimpan di perangkat.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || "PELASTY Keuangan", {
+    body: d.body || "", tag: d.tag || "pelasty", icon: "icon-192.png", badge: "favicon-32.png",
+    data: { url: d.url || "./" }
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

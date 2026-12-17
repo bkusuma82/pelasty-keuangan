@@ -27,6 +27,35 @@ button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2
 [hidden]{display:none!important}
 tr.locked td{color:var(--mute,#8a8478)}
 </style>
+<style id="mobilefix">
+html,body{max-width:100%;overflow-x:clip}
+.f,.grid>*,.dlg-b>*,.panel,.two>*{min-width:0}
+.dlg-b input,.dlg-b select,.dlg-b textarea{max-width:100%}
+.alert,.info,.slot,.aibox,.note{overflow-wrap:anywhere}
+tr.gt:hover{filter:brightness(.97)}
+.slots,.slot,.slot>*,.slot-h,.files{min-width:0;max-width:100%}.slot input[type=file]{width:100%;max-width:100%}.slot-h{flex-wrap:wrap}
+@media (max-width:640px){
+ main{padding-left:10px;padding-right:10px}
+ dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+ .dlg{max-height:100dvh;height:100dvh}
+ .dlg-b{padding:12px 12px}
+ .docp{padding:14px 12px;max-width:100%;overflow-wrap:anywhere;font-size:13px}
+ .docp .kv{grid-template-columns:96px 10px 1fr}
+ .docp td.n{white-space:normal}
+ .docp table{font-size:12px}
+ .docp .kop{grid-template-columns:48px 1fr 8px;gap:8px}
+ .docp .sig{gap:8px}
+ .top-in .acts{flex-wrap:wrap}
+ .tools{flex-wrap:wrap}.tools input,.tools select{flex:1 1 100%}
+ /* tabel Input -> kartu */
+ #tblI,#tblI tbody{display:block}#tblI thead{display:none}
+ #tblI tr{display:block;border:1px solid var(--line,#ddd);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--card,transparent)}
+ #tblI td{display:grid;grid-template-columns:104px 1fr;gap:8px;border:0;padding:4px 0;text-align:left!important;white-space:normal}
+ #tblI td::before{content:attr(data-l);font-size:11px;opacity:.65}
+ #tblI td:empty,#tblI td.num:empty{display:none}
+ #tblI tr.tot{background:transparent}#tblI tr.tot td{display:flex;justify-content:space-between}#tblI tr.tot td::before{content:attr(data-l)}
+}
+</style>
 </head>
 <body>
 <style>
@@ -110,7 +139,7 @@ td.over{color:var(--bad);font-weight:700}
 .note{font-size:12.5px;color:var(--mute)}
 </style>
 <section class="view" id="v-realisasi" hidden>
-  <div class="tools"><input type="search" id="q" placeholder="Cari uraian, kategori, penyedia…" aria-label="Cari item RAB"><select id="flt" aria-label="Saring"><option value="all">Semua item</option><option value="real">Sudah ada realisasi</option><option value="sisa">Masih ada sisa pagu</option><option value="attn">Perlu perhatian</option><option value="open">Masih terbuka (tahap 2)</option><option value="lock">Terkunci (selesai di tahap 1)</option></select><span class="note">Menampilkan seluruh item RAB. Item bertanda 🔒 sudah terealisasi di tahap 1 dan tidak bisa diinput. Input dilakukan di tab Input data; klik baris untuk melihat transaksi dan bukti.</span></div>
+  <div class="tools"><input type="search" id="q" placeholder="Cari uraian, kategori, penyedia…" aria-label="Cari item RAB"><select id="flt" aria-label="Saring"><option value="all">Semua item</option><option value="real">Sudah ada realisasi</option><option value="sisa">Masih ada sisa pagu</option><option value="attn">Perlu perhatian</option><option value="open">Masih terbuka (tahap 2)</option><option value="lock">Terkunci (selesai di tahap 1)</option></select><button class="btn" type="button" id="btnFold">Lipat semua</button><button class="btn" type="button" id="btnUnfold">Buka semua</button><span class="note">Menampilkan seluruh item RAB. Ketuk judul kategori untuk melipat/membuka. Item bertanda 🔒 sudah terealisasi di tahap 1 dan tidak bisa diinput. Input dilakukan di tab Input data; klik baris untuk melihat transaksi dan bukti.</span></div>
   <div class="tablewrap"><table id="tblR"><thead><tr><th>Uraian kebutuhan</th><th>Kategori</th><th class="num">Volume</th><th class="num">Harga satuan</th><th class="num">Jumlah RAB</th><th class="num">Sisa realisasi tahap 1 (pagu)</th><th class="num">Realisasi tahap 2</th><th class="num">Sisa</th><th class="num">Ditanggung kas PELASTY</th><th>Bukti</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -347,18 +376,30 @@ function renderRingkasan(){
   $("#bars").replaceChildren(...groups.filter(g=>g.pagu>0||g.di||g.pl).map(g=>{const base=Math.max(g.pagu,g.di+g.pl)||1;return h("div",{class:"bar-row"},h("div",{class:"bar-top"},h("span",{text:g.label}),h("span",{class:"num",text:`${rp(g.di+g.pl)} / ${rp(g.pagu)}`})),h("div",{class:"bar",role:"img","aria-label":`${g.label}: ${Math.round((g.di)/ (g.pagu||1)*100)}% pagu terpakai`},h("i",{style:`width:${g.di/base*100}%`}),h("i",{class:"x",style:`width:${g.pl/base*100}%`})))}));
   $("#attn").replaceChildren(...(at.length?at.slice(0,14).map(a=>h("li",null,h("span",{class:"chip "+a.lvl,text:a.chip}),h("span",{text:a.txt}),a.t&&S.canWrite!==false?h("button",{class:"btn sm",type:"button",onclick:()=>openTrx(a.t.rabRow,a.t)},"Buka"):a.k&&S.canWrite!==false?h("button",{class:"btn sm",type:"button",onclick:()=>openKasAny(a.k)},"Buka"):h("span"))):[h("li",null,h("span",{class:"chip ok",text:"Beres"}),h("span",{text:"Tidak ada yang perlu ditindaklanjuti."}),h("span"))]));
 }
-const OPEN=new Set();
+const OPEN=new Set();const COLL=new Set();
 function renderRealisasi(){
   const by=agg();const q=($("#q").value||"").toLowerCase().trim();const f=$("#flt").value;
   const attnRows=new Set(attention().filter(a=>a.t).map(a=>a.t.rabRow));
   const tb=$("#tblR tbody");const rows=[];let lastInd,lastSub,lastSS;
-  const tot={j:0,p:0,di:0,pl:0};
-  RAB.forEach(r=>{const a=by[r.row];tot.j+=r.j;tot.p+=r.pagu;tot.di+=a.di;tot.pl+=a.pl;
-    const hay=(r.u+" "+r.kat+" "+r.sp+" "+a.tx.map(t=>(t.penyedia||"")+" "+(t.uraian||"")).join(" ")).toLowerCase();
-    if(q&&!hay.includes(q))return;if(f==="real"&&!a.n)return;if(f==="sisa"&&r.pagu-a.di<=0)return;if(f==="attn"&&!attnRows.has(r.row))return;if(f==="lock"&&!locked(r))return;if(f==="open"&&locked(r))return;
-    if(r.ind!==lastInd){rows.push(h("tr",{class:"grp"},h("td",{colspan:11,text:r.ind===1?"1. Pengelolaan Organisasi":"2. Program Publik"})));lastInd=r.ind;lastSub=null}
-    if(r.sub!==lastSub){rows.push(h("tr",{class:"grp"},h("td",{colspan:11,text:r.sub,style:"font-weight:600;background:transparent"})));lastSub=r.sub;lastSS=null}
-    if(r.ss&&r.ss!==lastSS){rows.push(h("tr",{class:"sgrp"},h("td",{colspan:11,text:r.ss})));lastSS=r.ss}
+  const tot={j:0,p:0,di:0,pl:0};const searching=!!(q||f!=="all");
+  const kI=r=>"i:"+r.ind,kS=r=>"s:"+r.sub,kSS=r=>"ss:"+r.sub+"|"+r.ss;
+  const GT={};const addG=(k,r,a)=>{const g=GT[k]=GT[k]||{j:0,p:0,di:0,pl:0,n:0};g.j+=r.j;g.p+=r.pagu;g.di+=a.di;g.pl+=a.pl;g.n++};
+  const pass=(r,a)=>{const hay=(r.u+" "+r.kat+" "+r.sp+" "+a.tx.map(t=>(t.penyedia||"")+" "+(t.uraian||"")).join(" ")).toLowerCase();
+    if(q&&!hay.includes(q))return false;if(f==="real"&&!a.n)return false;if(f==="sisa"&&r.pagu-a.di<=0)return false;if(f==="attn"&&!attnRows.has(r.row))return false;if(f==="lock"&&!locked(r))return false;if(f==="open"&&locked(r))return false;return true};
+  RAB.forEach(r=>{const a=by[r.row];tot.j+=r.j;tot.p+=r.pagu;tot.di+=a.di;tot.pl+=a.pl;if(!pass(r,a))return;addG(kI(r),r,a);addG(kS(r),r,a);if(r.ss)addG(kSS(r),r,a)});
+  const gRow=(k,lvl,text)=>{const g=GT[k]||{j:0,p:0,di:0,pl:0,n:0},shut=!searching&&COLL.has(k);
+    const tg=()=>{COLL.has(k)?COLL.delete(k):COLL.add(k);renderRealisasi()};
+    return h("tr",{class:lvl===3?"sgrp gt":"grp gt",tabindex:0,"aria-expanded":String(!shut),onclick:tg,onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}}},
+      h("td",{colspan:4,style:"cursor:pointer"+(lvl===2?";font-weight:600":"")+(lvl===3?";padding-left:22px":"")},h("span",{class:"car",text:shut?"▸ ":"▾ "}),text,h("span",{class:"note",text:` · ${g.n} item`})),
+      h("td",{class:"num",text:nf(g.j)}),h("td",{class:"num",text:nf(g.p)}),h("td",{class:"num",text:nf(g.di)}),h("td",{class:"num",text:nf(g.p-g.di)}),h("td",{class:"num",text:g.pl?nf(g.pl):"—"}),h("td",{colspan:2}))};
+  RAB.forEach(r=>{const a=by[r.row];
+    if(!pass(r,a))return;
+    if(r.ind!==lastInd){rows.push(gRow(kI(r),1,r.ind===1||r.ind==="1"?"1. Pengelolaan Organisasi":"2. Program Publik"));lastInd=r.ind;lastSub=null;lastSS=null}
+    if(!searching&&COLL.has(kI(r)))return;
+    if(r.sub!==lastSub){rows.push(gRow(kS(r),2,r.sub));lastSub=r.sub;lastSS=null}
+    if(!searching&&COLL.has(kS(r)))return;
+    if(r.ss&&r.ss!==lastSS){rows.push(gRow(kSS(r),3,r.ss));lastSS=r.ss}
+    if(!searching&&r.ss&&COLL.has(kSS(r)))return;
     const sisa=r.pagu-a.di;const comp=a.tx.map(completeness);const nOk=comp.filter(c=>c.ok).length;
     const bukti=a.n?h("span",{class:"chip "+(nOk===a.n?"ok":"warn"),text:`${nOk}/${a.n} lengkap`}):h("span",{class:"chip mute",text:"—"});
     const ai=a.tx.find(t=>t.ai&&t.ai.relevansi==="tidak_sesuai")?h("span",{class:"chip bad",text:"AI ✕"}):a.tx.find(t=>t.ai&&t.ai.relevansi==="perlu_dicek")?h("span",{class:"chip warn",text:"AI ?"}):a.tx.length&&a.tx.every(t=>t.ai&&t.ai.relevansi==="sesuai")?h("span",{class:"chip ok",text:"AI ✓"}):null;
@@ -462,7 +503,8 @@ function renderInput(){const tb=$("#tblI tbody");if(!tb)return;const q=($("#qi")
       h("td",null,h("div",{text:nm((k||x).by)}),(k||x).updBy&&(k||x).updBy!==(k||x).by?h("div",{class:"note",text:"diubah "+nm((k||x).updBy)}):null,(k||x).updAt||(k||x).at?h("div",{class:"note",text:new Date((k||x).updAt||(k||x).at).toLocaleDateString("id-ID")}):null),
       h("td",null,stChip(k||x)),h("td",null,actBtns(e,st))))});
   rows.push(h("tr",{class:"tot"},h("td",{colspan:4,text:"Total (sesuai saringan, termasuk yang belum disetujui)"}),...[T.m,T.k,T.d,T.p].map(n=>h("td",{class:"num",text:nf(n)})),h("td",{colspan:4})));
-  tb.replaceChildren(...rows)}
+  tb.replaceChildren(...rows);labelTbl($("#tblI"))}
+function labelTbl(t){const th=[...t.querySelectorAll("thead th")].map(x=>x.textContent.trim());t.querySelectorAll("tbody tr").forEach(tr=>{let c=0;const tot=tr.classList.contains("tot");[...tr.children].forEach(td=>{const sp=+td.getAttribute("colspan")||1;td.dataset.l=tot?(sp>1?"Total":th[c]||""):(th[c]||"");c+=sp})})}
 const STL={menunggu:["warn","Menunggu"],disetujui:["ok","Disetujui"],ditolak:["bad","Ditolak"]};
 function stChip(o){const st=o.st||"menunggu";const [c,t]=STL[st]||STL.menunggu;return [h("span",{class:"chip "+c,text:t}),st!=="menunggu"&&o.apBy?h("div",{class:"note",text:(st==="ditolak"?"oleh ":"oleh ")+nm(o.apBy)+(o.apAt?" · "+new Date(o.apAt).toLocaleDateString("id-ID"):"")}):null,st==="ditolak"&&o.cat?h("div",{class:"note",style:"color:var(--bad)",text:"Alasan: "+o.cat}):null]}
 function actBtns(e,st){const k=e.k,x=e.t,R=window.__ROLE,out=[];
@@ -476,7 +518,7 @@ function actBtns(e,st){const k=e.k,x=e.t,R=window.__ROLE,out=[];
 async function setStatus(e,st,cat){const parts=[e.k&&["kas",e.k.id],e.t&&["trx",e.t.id]].filter(Boolean);
   try{for(const [tb,id] of parts){const {error}=await window.SB.from(tb).update({status:st,catatan:cat||null}).eq("id",id);if(error)throw error}
     const o=e.k||e.t;await addLog(st==="disetujui"?"setujui":st==="ditolak"?"tolak":"batal setuju",`${o.deskripsi||o.uraian||""} · ${rp(o.masuk||o.keluar||o.nominal||0)}${cat?" · alasan: "+cat:""}`,o.id);
-    window.__refresh&&(await window.__refresh());toast(st==="disetujui"?"Disetujui — kini tampil di laporan.":st==="ditolak"?"Ditolak — penginput dapat memperbaiki lalu mengajukan lagi.":"Persetujuan dibatalkan.")}
+    if(st!=="menunggu"&&parts[0]&&window.__notify)window.__notify("decision",parts[0][0],parts[0][1]);window.__refresh&&(await window.__refresh());toast(st==="disetujui"?"Disetujui — kini tampil di laporan.":st==="ditolak"?"Ditolak — penginput dapat memperbaiki lalu mengajukan lagi.":"Persetujuan dibatalkan.")}
   catch(err){toast("Gagal: "+(err.message||err))}}
 function askReason(e){const ta=h("textarea",{rows:3,style:"width:100%",placeholder:"mis. nota tidak terbaca, nominal tidak sesuai kuitansi"});
   const d=h("dialog",null,h("div",{class:"dlg"},h("h3",{text:"Tolak transaksi"}),h("p",{class:"note",text:"Tuliskan alasan agar penginput tahu apa yang harus diperbaiki."}),ta,
@@ -487,6 +529,25 @@ function renderPending(){const el=$("#pendInfo");if(!el)return;const n=entries()
   el.hidden=!n;el.textContent=n?(window.__ROLE==="admin"?`${n} transaksi menunggu persetujuan Anda. Laporan hanya memuat transaksi yang sudah disetujui.`:`${n} transaksi menunggu persetujuan bendahara dan belum masuk laporan.`):"";
   const a=document.querySelector('nav.tabs a[href="#input"]');if(a){a.dataset.base=a.dataset.base||a.textContent;a.textContent=a.dataset.base+(n?` (${n})`:"")}}
 function renderAll(){buildNum();renderPending();renderRingkasan();try{renderKasbon()}catch(e){console.error(e)}renderRealisasi();renderArus();renderKas();renderInput();renderLog();renderMembers()}
+
+/* ---- notifikasi HP (Web Push) ---- */
+const PUSH_OK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const pushCall=async b=>{try{const {data,error}=await window.SB.functions.invoke("notify",{body:b});return error?null:data}catch(e){return null}};
+window.__notify=(action,table,id)=>{pushCall({action,table,id})};
+const b64u=x=>{const p="=".repeat((4-x.length%4)%4);const r=atob((x+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushSub(){try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}}
+async function pushRefreshBtn(){const b=$("#btnPush");if(!b)return;const sub=await pushSub();b.textContent=sub&&Notification.permission==="granted"?"🔔 Notifikasi aktif":"🔔 Aktifkan notifikasi";b.dataset.on=sub?"1":""}
+async function pushToggle(){
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(sub){await window.SB.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe();toast("Notifikasi dimatikan di perangkat ini.");return pushRefreshBtn()}
+    const perm=await Notification.requestPermission();if(perm!=="granted"){toast("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs/aplikasi di HP.");return}
+    const k=await pushCall({action:"key"});if(!k||!k.publicKey){toast("Gagal mengambil kunci notifikasi dari server.");return}
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.publicKey)});
+    const {error}=await window.SB.from("push_subs").upsert({endpoint:sub.endpoint,email:(S.me||"").toLowerCase(),sub:sub.toJSON()});
+    if(error){await sub.unsubscribe();toast("Gagal menyimpan langganan: "+error.message);return}
+    toast("Notifikasi aktif di perangkat ini.");pushRefreshBtn()}
+  catch(e){toast("Gagal mengaktifkan notifikasi: "+(e.message||e))}}
+if(PUSH_OK){const bp=h("button",{class:"btn",id:"btnPush",type:"button",onclick:pushToggle},"🔔 Aktifkan notifikasi");const ac=document.querySelector(".acts");ac&&ac.prepend(bp);pushRefreshBtn()}
 window.__rerender=()=>{renderAll();if($("#dlgT").open)renderSlots()};
 const ROLELBL={admin:"Bendahara (menyetujui & kelola anggota)",editor:"Penginput",viewer:"Mengetahui / pembaca (mis. Ketua)"};
 async function renderMembers(){const tb=$("#tblM tbody");if(!tb||window.__ROLE!=="admin")return;const {data,error}=await window.SB.from("members").select("*").order("added_at");if(error){tb.replaceChildren(h("tr",null,h("td",{colspan:5,text:"Gagal memuat: "+error.message})));return}
@@ -517,7 +578,7 @@ $("#iLogo").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)
 $("#iSaveKop").addEventListener("click",async()=>{const data={alamat:$("#iAlamat").value.trim(),kontak:$("#iKontak").value.trim(),logo:KOPLOGO};const {error}=await window.SB.from("identitas").upsert({id:"kop",data});toast(error?"Gagal: "+error.message:"Kop tersimpan.");if(!error){try{await addLog("ubah","Kop kuitansi/surat diperbarui","kop")}catch(e){}renderIdentitas()}});
 $("#iTtd").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=await imgToData(f,900,400,true);const {error}=await window.SB.from("identitas").upsert({id:"ttd:"+S.me,data:d});toast(error?"Gagal: "+error.message:"Tanda tangan tersimpan.");if(!error){try{await addLog("ubah","Mengunggah tanda tangan untuk dokumen","ttd")}catch(e){}renderIdentitas()}}catch(err){toast(err.message)}e.target.value=""});
 $("#iTtdDel").addEventListener("click",()=>confirmBox("Hapus tanda tangan Anda? Dokumen berikutnya akan tampil tanpa tanda tangan Anda.",async()=>{const {error}=await window.SB.from("identitas").delete().eq("id","ttd:"+S.me);toast(error?"Gagal: "+error.message:"Tanda tangan dihapus.");if(!error){try{await addLog("hapus","Menghapus tanda tangan untuk dokumen","ttd")}catch(e){}renderIdentitas()}}));
-$("#q").addEventListener("input",renderRealisasi);$("#qi").addEventListener("input",renderInput);$("#fi").addEventListener("change",renderInput);$("#flt").addEventListener("change",renderRealisasi);
+$("#btnFold").addEventListener("click",()=>{RAB.forEach(r=>{COLL.add("i:"+r.ind);COLL.add("s:"+r.sub);if(r.ss)COLL.add("ss:"+r.sub+"|"+r.ss)});renderRealisasi()});$("#btnUnfold").addEventListener("click",()=>{COLL.clear();renderRealisasi()});$("#q").addEventListener("input",renderRealisasi);$("#qi").addEventListener("input",renderInput);$("#fi").addEventListener("change",renderInput);$("#flt").addEventListener("change",renderRealisasi);
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
 
 /* ---- transaksi dialog ---- */
@@ -1065,7 +1126,7 @@ window.blobUrl=id=>{if(SIGN[id])return SIGN[id];PEND.add(id);clearTimeout(tmr);t
 const ROWS={};const map=r=>({id:r.id,data:()=>({...r.data,st:r.status,apBy:r.approved_by,apAt:r.approved_at,cat:r.catatan,by:r.created_by||r.data.by||null,updBy:r.updated_by||r.data.updBy||null,at:r.data.at||r.created_at,updAt:r.updated_at||r.data.updAt})});
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(15)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("");
 const strip=d=>{const x={...d};["st","apBy","apAt","cat"].forEach(k=>delete x[k]);delete x.id;delete x.by;delete x.updBy;delete x.updAt;return x};
-const ref=(c,id)=>({id,set:async d=>{const {error}=await SB.from(c).upsert({id,data:strip(d)});if(error)throw error;refresh(c)},delete:async()=>{const {data,error}=await SB.from(c).delete().eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("Data yang sudah disetujui hanya bisa dihapus bendahara.");refresh(c)}});
+const ref=(c,id)=>({id,set:async d=>{const {error}=await SB.from(c).upsert({id,data:strip(d)});if(error)throw error;refresh(c);if(c==="kas"||c==="trx")window.__notify&&window.__notify("pending",c,id)},delete:async()=>{const {data,error}=await SB.from(c).delete().eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw new Error("Data yang sudah disetujui hanya bisa dihapus bendahara.");refresh(c)}});
 const SUBS={};async function refresh(c){const {data,error}=await SB.from(c).select("id,data,created_by,updated_by,created_at,updated_at"+(c==="log"?"":",status,approved_by,approved_at,catatan"));(SUBS[c]||[]).forEach(s=>error?s.err&&s.err({code:error.message}):s.ok({docs:data.map(map),metadata:{fromCache:false}}))}
 let rt=null;const deb={};
 const db={collection:c=>({onSnapshot:(ok,err)=>{(SUBS[c]=SUBS[c]||[]).push({ok,err});refresh(c);
