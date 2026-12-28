@@ -353,6 +353,7 @@ function attention(){
     if(t.catatan) out.push({lvl:"warn",chip:"Catatan",t,txt:`${t.uraian}: ${t.catatan}`});
   });
   S.kas.forEach(k=>{if(!k.kasbon&&k.keluar>0&&(k.bebanDI||0)+(k.bebanPelasty||0)!==k.keluar) out.push({lvl:"mute",chip:"Kas belum dipetakan",k,txt:`${k.deskripsi} (${rp(k.keluar)}): beban DI/PELASTY belum ditetapkan`})});
+  S.kas.forEach(k=>{if(!k.kasbon&&k.keluar>0&&k.program==="non"&&!((k.files||{}).foto||[]).length) out.push({lvl:"warn",chip:"Bukti kurang",k,txt:`${k.deskripsi}: belum ada foto barang / kegiatan`})});
   S.kas.forEach(k=>{if(!k.kasbon&&k.keluar>0&&!progOfKas(k)) out.push({lvl:"mute",chip:"Kategori kosong",k,txt:`${k.deskripsi} (${rp(k.keluar)}): kategori program belum dipilih`})});
   S.kas.forEach(k=>{if(!k.kasbon||!k.kbInfo||!(k.kbInfo.sisaLapor>0))return;const d=kbDue(k);if(d<0)out.push({lvl:"bad",chip:"Kasbon lewat tenggat",k,txt:`${k.kasbon.nama||k.rek}: ${rp(k.kbInfo.sisaLapor)} belum dilaporkan pemakaiannya (${kbDueTxt(k)}).`});else out.push({lvl:"warn",chip:"Kasbon belum dilaporkan",k,txt:`${k.kasbon.nama||k.rek}: ${rp(k.kbInfo.sisaLapor)} belum dilaporkan, batas ${fdate(k.kasbon.tenggat)}.`})});
   if(totDI()>danaTersedia()) out.unshift({lvl:"bad",chip:"Saldo DI minus",txt:`Total beban Dana Indonesiana ${rp(totDI())} melebihi dana tersedia ${rp(danaTersedia())}.`});
@@ -589,7 +590,7 @@ const locked=r=>!(r.pagu>0);
 function curItem(){return $("#tProg").value==="non"?null:RABBY[+$("#tItem").value]}
 function nextNoBuktiPL(){let m=0;S.kasAll.forEach(k=>{const x=String(k.noBukti||"").match(/^PL-(\d+)/);if(x)m=Math.max(m,+x[1])});return "PL-"+String(m+1).padStart(3,"0")}
 const SLOTLBL={nota:"nota",tagihan:"invoice/tagihan",foto:"foto",transfer:"bukti transfer",hadir:"daftar hadir",notulensi:"notulensi",tiket:"tiket",laporan:"laporan perjalanan",inap:"bukti penginapan",aset:"foto aset",survei:"survei harga",kontrak:"kontrak",kuitansi:"kuitansi (scan)"};
-function nonSlots(metode){const s=[{k:"nota",l:"Nota / invoice / bukti pembayaran",req:false},{k:"foto",l:"Foto barang / kegiatan",req:false}];if(metode==="mandiri")s.push({k:"transfer",l:"Bukti transfer",req:false});return s}
+function nonSlots(metode){const s=[{k:"nota",l:"Nota / invoice / bukti pembayaran",req:false},{k:"foto",l:"Foto barang / kegiatan",req:true}];if(metode==="mandiri")s.push({k:"transfer",l:"Bukti transfer",req:false});return s}
 function nextNoBukti(){let m=0;S.trxAll.forEach(t=>{(String(t.noBukti||"").match(/\d+/g)||[]).forEach(x=>{m=Math.max(m,+x)})});return String(m+1).padStart(3,"0")}
 function updInfo(){
   const r=curItem();const pk=$("#tProg").value;$("#tItemW").hidden=pk==="non";const nom0=+$("#tNom").value||0;
@@ -613,7 +614,7 @@ function updInfo(){
 }
 function renderSlots(){
   const r=curItem();const slots=r?reqSlots(r,+$("#tNom").value||0,$("#tMet").value):nonSlots($("#tMet").value);
-  $("#tReqNote").textContent=r?`Sesuai Pedoman Administrasi Dana Indonesiana 2025 untuk kategori ${r.kat}. Wajib ditandai ●. Kuitansi dan surat pemesanan dibuat otomatis, tidak perlu diunggah. Gambar (JPG/PNG) bisa dibaca AI.`:"Lampiran untuk arsip kas PELASTY (tidak wajib). Kuitansi dibuat otomatis.";
+  $("#tReqNote").textContent=r?`Sesuai Pedoman Administrasi Dana Indonesiana 2025 untuk kategori ${r.kat}. Wajib ditandai ●. Kuitansi dan surat pemesanan dibuat otomatis, tidak perlu diunggah. Gambar (JPG/PNG) bisa dibaca AI.`:"Lampiran untuk arsip kas PELASTY. Foto barang / kegiatan wajib (●). Pilih item RAB agar daftar bukti sesuai kategori, mis. konsumsi: nota, notulensi, daftar hadir, foto. Kuitansi dibuat otomatis.";
   const known=new Set(slots.map(s=>s.k));Object.keys(ED.files).forEach(k=>{if(!known.has(k)&&ED.files[k].length)slots.push({k,l:"Lampiran lain ("+k+")",req:false})});
   $("#tSlots").replaceChildren(...slots.map(s=>{const arr=ED.files[s.k]||[];const full=arr.length>=MAXF;const inp=h("input",{type:"file",id:"file-"+s.k,accept:"image/jpeg,image/png,image/webp,application/pdf",multiple:true,disabled:full?true:null,"aria-label":s.l+" (bisa pilih banyak, maks. "+MAXF+")"});
     inp.addEventListener("change",()=>uploadFiles(s.k,inp.files));
