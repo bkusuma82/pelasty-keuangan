@@ -211,7 +211,7 @@ dialog{border:none;border-radius:12px;padding:0;width:min(860px,96vw);max-height
 .docp.kwi{padding:16px 18px;max-width:760px}.docp .klogo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.docp .klogo img{height:40px;max-width:100%;object-fit:contain}.docp .klogo .ldi{flex:1;text-align:center}.docp .klogo .ldi img{height:24px}
 .docp .kbox{border:1px solid #111}.docp .kbox .tt{text-align:center;font-weight:700;font-size:12px;padding:7px 8px;border-bottom:1px solid #111}.docp .kbox .nb{text-align:center;font-weight:700;padding:12px 0 10px}
 .docp .kv2{display:grid;grid-template-columns:150px 10px 1fr;gap:3px 0;padding:0 8px 8px;font-size:12.5px}.docp .kit{margin:6px 0 10px}.docp .kit td,.docp .kit th{border:0;padding:3px 8px;font-size:12px}.docp .kit th{background:none;font-weight:400;text-align:left}.docp .kit th.n{text-align:right}.docp .kit td:not(:nth-child(2)),.docp .kit th:not(:nth-child(2)){white-space:nowrap}
-.docp .ksig{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid #111;font-size:11.5px}.docp .ksig>div{padding:6px 8px;border-left:1px solid #111;display:flex;flex-direction:column;gap:2px}.docp .ksig>div:first-child{border-left:0}.docp .ksig .sp{height:64px}.docp .ksig .mat{margin:6px 0}
+.docp .ksig{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid #111;font-size:11.5px}.docp .ksig>div{padding:6px 8px;border-left:1px solid #111;display:flex;flex-direction:column;gap:2px}.docp .ksig>div:first-child{border-left:0}.docp .ksig .sp{height:84px}.docp .ksig img.ttd{height:84px;max-width:100%;object-fit:contain}.docp .ksig .mat{margin:6px 0}
 .docp .ft{font-size:10px;color:#777;text-align:center;margin-top:20px}.doclinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 dialog::backdrop{background:rgba(20,22,30,.5)}
 .dlg{display:grid;grid-template-rows:auto 1fr auto;max-height:92vh}
@@ -969,14 +969,14 @@ async function pdfKuitansi(d){const J=await loadJsPDF();const doc=new J({unit:"m
   ensure(12);doc.text("No",X0+8,y,{align:"center"});doc.text("Uraian",cU,y);doc.text("Qty",cQ,y);doc.text("Satuan",cS,y);doc.text("Nominal",cN,y,{align:"right"});y+=6;
   rincianOf(d).forEach((x,i)=>{const w=doc.splitTextToSize(x.nama+(x.spek?" — "+x.spek:""),88),hh=w.length*4.3+3;ensure(hh);doc.text(String(i+1),X0+8,y,{align:"center"});doc.text(w,cU,y);doc.text(String(x.qty??""),cQ,y);doc.text(String(x.sat||""),cS,y);doc.text(x.jumlah!=null?"Rp"+nf(x.jumlah):"",cN,y,{align:"right"});y+=hh});
   ensure(12);doc.setFont("helvetica","bold");doc.text("Total",cU,y);doc.text("Rp"+nf(d.jumlah),cN,y,{align:"right"});y+=7;
-  ensure(58);const sy=y,cw=CW/3;doc.line(X0,sy,X1,sy);doc.setFontSize(8.5);
+  ensure(75);const sy=y,cw=CW/3;doc.line(X0,sy,X1,sy);doc.setFontSize(8.5);
   const cols=[["Setuju dibayar tgl "+tglPanjang(d.tanggal),"Ketua "+ORGU],["Lunas dibayar tgl "+tglPanjang(d.tanggal),"Bendahara "+ORGU],["Yang menerima uang",`${CFG.kota}, ${tglPanjang(d.tanggal)}`]];
   cols.forEach((c,i)=>{const x=X0+i*cw+2;doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize(c[0],cw-4),x,sy+5);doc.text(doc.splitTextToSize(c[1],cw-4),x,sy+10)});
-  pdfSig(doc,"ketua",d,X0+2,sy+19);pdfSig(doc,"bendahara",d,X0+cw+2,sy+19);
+  pdfSig(doc,"ketua",d,X0+2,sy+17,30,45);pdfSig(doc,"bendahara",d,X0+cw+2,sy+17,30,45);
   if(d.jumlah>5000000){doc.setFontSize(7);doc.setDrawColor(150);doc.rect(X0+2*cw+2,sy+21,24,16);doc.text("Materai",X0+2*cw+14,sy+28,{align:"center"});doc.text("Rp10.000",X0+2*cw+14,sy+32,{align:"center"});doc.setDrawColor(0);doc.setFontSize(8.5)}
-  doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize(CFG.ketua,cw-4),X0+2,sy+43);doc.text(doc.splitTextToSize(CFG.bendahara,cw-4),X0+cw+2,sy+43);
-  const pn=doc.splitTextToSize(d.penerima||"(Nama jelas)",cw-4);doc.text(pn,X0+2*cw+2,sy+43);doc.setFont("helvetica","normal");doc.text("No. Telp "+(d.kontak||"............"),X0+2*cw+2,sy+43+pn.length*3.8+1);
-  doc.line(X0+cw,sy,X0+cw,sy+56);doc.line(X0+2*cw,sy,X0+2*cw,sy+56);y=sy+56;doc.rect(X0,top,CW,y-top);
+  doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize(CFG.ketua,cw-4),X0+2,sy+51);doc.text(doc.splitTextToSize(CFG.bendahara,cw-4),X0+cw+2,sy+51);
+  const pn=doc.splitTextToSize(d.penerima||"(Nama jelas)",cw-4);doc.text(pn,X0+2*cw+2,sy+51);doc.setFont("helvetica","normal");doc.text("No. Telp "+(d.kontak||"............"),X0+2*cw+2,sy+51+pn.length*3.8+1);const bh=Math.max(60,51+pn.length*3.8+6);
+  doc.line(X0+cw,sy,X0+cw,sy+bh);doc.line(X0+2*cw,sy,X0+2*cw,sy+bh);y=sy+bh;doc.rect(X0,top,CW,y-top);
   if(!di){doc.setFontSize(7.5);doc.setTextColor(120);doc.text("Pengeluaran kas PELASTY di luar Dana Indonesiana. Sah setelah ditandatangani.",W/2,y+6,{align:"center"});doc.setTextColor(0)}
   return doc.output("blob")}
 async function pdfSuratPesanan(d){const J=await loadJsPDF();const doc=new J({unit:"mm",format:"a4"});const W=210,L=20,R=190;pdfDraft(doc,d,W);let y=pdfKop(doc,W,L,R)-3;
@@ -1022,7 +1022,7 @@ function pdfKop(doc,W,L,R){const k=IDN().kop||{};let y=12;if(k.logo&&k.logo.img)
   const cx=W/2+8;doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(CFG.org.toUpperCase(),cx,y+7,{align:"center"});doc.setFont("helvetica","normal");doc.setFontSize(9);
   const al=doc.splitTextToSize(k.alamat||"",140);doc.text(al,cx,y+12.5,{align:"center"});if(k.kontak)doc.text(k.kontak,cx,y+12.5+al.length*4,{align:"center"});
   y+=25;doc.setLineWidth(.9);doc.line(L,y,R,y);doc.setLineWidth(.3);doc.line(L,y+1.2,R,y+1.2);doc.setFontSize(10.5);return y+8}
-function pdfSig(doc,jab,d,x,y){const t=approved(d)?ttdOf(jab):null;if(!t)return;const hh=Math.min(20,40*t.h/t.w),ww=hh*t.w/t.h;try{doc.addImage(t.img,"PNG",x,y,ww,hh)}catch(e){}}
+function pdfSig(doc,jab,d,x,y,mh=20,mw=40){const t=approved(d)?ttdOf(jab):null;if(!t)return;const hh=Math.min(mh,mw*t.h/t.w),ww=hh*t.w/t.h;try{doc.addImage(t.img,"PNG",x,y,ww,hh)}catch(e){}}
 function pdfDraft(doc,d,W){if(approved(d))return;doc.setFontSize(8.5);doc.setTextColor(180,0,0);doc.text("DRAF — belum disetujui bendahara. Nomor dan tanda tangan terbit setelah disetujui.",W/2,8,{align:"center"});doc.setTextColor(0);doc.setFontSize(10.5)}
 function htmlKuitansi(d){const di=d.dana==="di",ORGU="PERKUMPULAN GUNUNG KAWI LESTARI",yr=(d.tanggal||"2026").slice(0,4);
   const kep=`${d.honor?"Honor ":""}${d.uraian}${d.kegiatan?` — kegiatan ${d.kegiatan}`:""}, bulan ${d.tanggal?BLN[+d.tanggal.slice(5,7)-1]:"......"} tahun ${yr||"......"}.`;
